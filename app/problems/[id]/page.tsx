@@ -78,6 +78,7 @@ export default function ProblemPage() {
   const [outputTab, setOutputTab] = useState<"run" | "test">("run");
 
   const [panelHeight, setPanelHeight] = useState(DEFAULT_PANEL_HEIGHT);
+  const [mobileTab, setMobileTab] = useState<"description" | "editor">("description");
 
   const dragStartY = useRef<number | null>(null);
   const dragStartHeight = useRef<number>(DEFAULT_PANEL_HEIGHT);
@@ -230,7 +231,7 @@ export default function ProblemPage() {
   const panelOpen = runOutput !== null || testResults !== null;
 
   return (
-    <div className="h-screen bg-[#0B0B1A] text-white relative overflow-hidden flex flex-col">
+    <div className="h-dvh bg-[#0B0B1A] text-white relative overflow-hidden flex flex-col">
       {/* Ambient glow */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -left-40 h-[26rem] w-[26rem] rounded-full bg-violet-600/20 blur-[120px]" />
@@ -239,7 +240,7 @@ export default function ProblemPage() {
       </div>
 
       {/* Top bar */}
-      <header className="relative z-10 flex items-center gap-4 px-6 py-4 border-b border-white/10 bg-white/[0.02] backdrop-blur-sm shrink-0">
+      <header className="relative z-10 grid grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-4 border-b border-white/10 bg-white/[0.02] backdrop-blur-sm shrink-0">
         <button
           onClick={() => router.push("/")}
           className="font-mono text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1.5"
@@ -262,7 +263,7 @@ export default function ProblemPage() {
 
         <div className={`h-1.5 w-1.5 rounded-full ${cfg.bar}`} />
 
-        <h1 className="font-mono font-semibold text-sm text-slate-100">
+        <h1 className="min-w-0 truncate font-mono font-semibold text-sm text-slate-100">
           {problem.title}
         </h1>
 
@@ -272,11 +273,11 @@ export default function ProblemPage() {
           {problem.difficulty}
         </span>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="col-span-2 sm:ml-auto flex items-center justify-end gap-2 min-w-0">
           {/* Show Answer */}
           <button
             onClick={() => setShowAnswer((prev) => !prev)}
-            className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-sm font-semibold font-mono transition-colors"
+            className="flex items-center gap-1.5 px-2.5 sm:px-4 py-2 sm:py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs sm:text-sm font-semibold font-mono transition-colors whitespace-nowrap"
           >
             <svg
               className="w-3.5 h-3.5"
@@ -305,7 +306,7 @@ export default function ProblemPage() {
           <button
             onClick={runCode}
             disabled={busy}
-            className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 text-sm font-semibold font-mono transition-colors"
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 text-xs sm:text-sm font-semibold font-mono transition-colors whitespace-nowrap"
           >
             {running ? (
               <>
@@ -330,7 +331,7 @@ export default function ProblemPage() {
           <button
             onClick={runTests}
             disabled={busy}
-            className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold font-mono transition-colors shadow-[0_0_20px_-4px_rgba(124,58,237,0.6)]"
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold font-mono transition-colors shadow-[0_0_20px_-4px_rgba(124,58,237,0.6)] whitespace-nowrap"
           >
             {testing ? (
               <>
@@ -359,12 +360,31 @@ export default function ProblemPage() {
         </div>
       </header>
 
+      {/* Mobile section switcher */}
+      <div className="relative z-10 grid grid-cols-2 gap-1 p-1.5 border-b border-white/10 bg-[#0B0B1A] md:hidden shrink-0">
+        <button
+          onClick={() => setMobileTab("description")}
+          aria-pressed={mobileTab === "description"}
+          className={`rounded-lg px-3 py-2.5 text-xs font-mono font-semibold transition-colors ${mobileTab === "description" ? "bg-violet-500/20 text-violet-200 ring-1 ring-violet-400/30" : "text-slate-500 hover:bg-white/5"}`}
+        >
+          Problem
+        </button>
+        <button
+          onClick={() => setMobileTab("editor")}
+          aria-pressed={mobileTab === "editor"}
+          className={`rounded-lg px-3 py-2.5 text-xs font-mono font-semibold transition-colors ${mobileTab === "editor" ? "bg-violet-500/20 text-violet-200 ring-1 ring-violet-400/30" : "text-slate-500 hover:bg-white/5"}`}
+        >
+          Editor & output
+        </button>
+      </div>
+
       {/* Split pane */}
-      <div className="relative z-10 flex-1 flex min-h-0">
+      <div className="relative z-10 flex-1 flex flex-col md:flex-row min-h-0">
         {/* Left: description */}
-        <div className="w-[40%] min-w-[320px] overflow-y-auto border-r border-white/10 bg-white/[0.015]">
-          <div className="p-6">
-            <div className="flex gap-1.5 mb-5">
+        <div className={`${mobileTab === "description" ? "flex" : "hidden"} md:flex w-full md:w-[40%] md:min-w-[320px] min-w-0 min-h-0 flex-1 md:flex-none overflow-y-auto md:border-r border-white/10 bg-white/[0.015]`}>
+          <div className="w-full">
+          <div className="p-4 sm:p-6">
+            <div className="flex flex-wrap gap-1.5 mb-5">
               {problem.tags.map((tag) => (
                 <span
                   key={tag}
@@ -379,10 +399,11 @@ export default function ProblemPage() {
               {problem.description}
             </div>
           </div>
+          </div>
         </div>
 
         {/* Right: editor + output */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className={`${mobileTab === "editor" ? "flex" : "hidden"} md:flex flex-1 flex-col min-w-0 min-h-0`}>
           {/* Editor header */}
           <div className="flex items-center gap-2 px-4 py-2 border-b border-white/10 bg-white/[0.02] shrink-0">
             <span className="font-mono text-xs text-slate-500">
@@ -491,15 +512,15 @@ export default function ProblemPage() {
       {/* ANSWER MODAL */}
       {showAnswer && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-2 sm:p-6"
           onClick={() => setShowAnswer(false)}
         >
           <div
-            className="w-full max-w-4xl h-[85vh] flex flex-col rounded-xl border border-white/10 bg-[#111122] shadow-2xl shadow-black/50 overflow-hidden"
+            className="w-full max-w-4xl h-[92dvh] sm:h-[85vh] flex flex-col rounded-xl border border-white/10 bg-[#111122] shadow-2xl shadow-black/50 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-white/10 shrink-0">
               <div>
                 <h2 className="font-mono text-sm font-semibold text-white">
                   Solution
@@ -557,7 +578,7 @@ export default function ProblemPage() {
             </div>
 
             {/* Modal footer */}
-            <div className="flex items-center justify-between px-5 py-3 border-t border-white/10 shrink-0">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-t border-white/10 shrink-0">
               <span className="font-mono text-xs text-slate-600">
                 solution.cpp
               </span>
@@ -642,7 +663,7 @@ function TestResultsList({ results }: { results: TestResult[] }) {
                   </pre>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 sm:gap-x-4">
                   <div>
                     <span className="text-slate-600">expected</span>
 
