@@ -240,7 +240,7 @@ export default function ProblemPage() {
       </div>
 
       {/* Top bar */}
-      <header className="relative z-10 grid grid-cols-[auto_minmax(0,1fr)] sm:flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-4 border-b border-white/10 bg-white/[0.02] backdrop-blur-sm shrink-0">
+      <header className="relative z-10 grid grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-4 border-b border-white/10 bg-white/[0.02] backdrop-blur-sm shrink-0">
         <button
           onClick={() => router.push("/")}
           className="font-mono text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1.5"
