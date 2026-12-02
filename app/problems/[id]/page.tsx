@@ -516,7 +516,7 @@ export default function ProblemPage() {
           onClick={() => setShowAnswer(false)}
         >
           <div
-            className="w-full max-w-4xl h-[92dvh] sm:h-[85vh] flex flex-col rounded-xl border border-white/10 bg-[#111122] shadow-2xl shadow-black/50 overflow-hidden"
+            className="w-full max-w-4xl h-[calc(100dvh-1rem)] sm:h-[85vh] max-h-full flex flex-col rounded-xl border border-white/10 bg-[#111122] shadow-2xl shadow-black/50 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal header */}
@@ -553,7 +553,14 @@ export default function ProblemPage() {
             </div>
 
             {/* Answer code */}
-            <div className="flex-1 min-h-0">
+            {/* Native scrolling is more reliable than Monaco's touch handling on phones. */}
+            <div className="flex-1 min-h-0 overflow-auto overscroll-contain touch-pan-x touch-pan-y md:hidden">
+              <pre className="min-w-max p-4 font-mono text-sm leading-relaxed text-slate-200 whitespace-pre">
+                <code>{problem.answer}</code>
+              </pre>
+            </div>
+            {/* Keep the full Monaco experience on tablet and desktop. */}
+            <div className="hidden md:block flex-1 min-h-0">
               <Editor
                 height="100%"
                 defaultLanguage="cpp"
