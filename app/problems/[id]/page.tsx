@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -79,6 +79,151 @@ export default function ProblemPage() {
 
   const [panelHeight, setPanelHeight] = useState(DEFAULT_PANEL_HEIGHT);
   const [mobileTab, setMobileTab] = useState<"description" | "editor">("description");
+  const [editorFontSize, setEditorFontSize] = useState(14);
+  const [answerFontSize, setAnswerFontSize] = useState(14);
+
+  const editorContainerRef = useRef<HTMLDivElement | null>(null);
+  const answerContainerRef = useRef<HTMLDivElement | null>(null);
+  const pinchStartDistance = useRef<number | null>(null);
+  const pinchStartFontSize = useRef(14);
+  const answerPinchStartDistance = useRef<number | null>(null);
+  const answerPinchStartFontSize = useRef(14);
+
+  useEffect(() => {
+    const container = editorContainerRef.current;
+    if (!container) return;
+
+    const distanceBetweenTouches = (touches: TouchList) => {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    };
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return;
+
+      pinchStartDistance.current = distanceBetweenTouches(event.touches);
+      pinchStartFontSize.current = editorFontSize;
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 2 || pinchStartDistance.current === null) {
+        return;
+      }
+
+      // Prevent the browser from page-zooming; scale the editor text instead.
+      event.preventDefault();
+
+      const scale =
+        distanceBetweenTouches(event.touches) / pinchStartDistance.current;
+      const nextFontSize = Math.min(
+        28,
+        Math.max(8, Math.round(pinchStartFontSize.current * scale)),
+      );
+
+      setEditorFontSize(nextFontSize);
+    };
+
+    const resetPinch = (event: TouchEvent) => {
+      if (event.touches.length < 2) {
+        pinchStartDistance.current = null;
+      }
+    };
+
+    container.addEventListener("touchstart", handleTouchStart, {
+      capture: true,
+      passive: true,
+    });
+    container.addEventListener("touchmove", handleTouchMove, {
+      capture: true,
+      passive: false,
+    });
+    container.addEventListener("touchend", resetPinch, {
+      capture: true,
+      passive: true,
+    });
+    container.addEventListener("touchcancel", resetPinch, {
+      capture: true,
+      passive: true,
+    });
+
+    return () => {
+      container.removeEventListener("touchstart", handleTouchStart, true);
+      container.removeEventListener("touchmove", handleTouchMove, true);
+      container.removeEventListener("touchend", resetPinch, true);
+      container.removeEventListener("touchcancel", resetPinch, true);
+    };
+  }, [editorFontSize]);
+
+  useEffect(() => {
+    const container = answerContainerRef.current;
+    if (!container || !showAnswer) return;
+
+    const distanceBetweenTouches = (touches: TouchList) => {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    };
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return;
+
+      answerPinchStartDistance.current = distanceBetweenTouches(event.touches);
+      answerPinchStartFontSize.current = answerFontSize;
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (
+        event.touches.length !== 2 ||
+        answerPinchStartDistance.current === null
+      ) {
+        return;
+      }
+
+      // Scale the answer text ourselves so this works in Chrome Desktop site mode too.
+      event.preventDefault();
+
+      const scale =
+        distanceBetweenTouches(event.touches) /
+        answerPinchStartDistance.current;
+      const nextFontSize = Math.min(
+        28,
+        Math.max(8, Math.round(answerPinchStartFontSize.current * scale)),
+      );
+
+      setAnswerFontSize(nextFontSize);
+    };
+
+    const resetPinch = (event: TouchEvent) => {
+      if (event.touches.length < 2) {
+        answerPinchStartDistance.current = null;
+      }
+    };
+
+    container.addEventListener("touchstart", handleTouchStart, {
+      capture: true,
+      passive: true,
+    });
+    container.addEventListener("touchmove", handleTouchMove, {
+      capture: true,
+      passive: false,
+    });
+    container.addEventListener("touchend", resetPinch, {
+      capture: true,
+      passive: true,
+    });
+    container.addEventListener("touchcancel", resetPinch, {
+      capture: true,
+      passive: true,
+    });
+
+    return () => {
+      container.removeEventListener("touchstart", handleTouchStart, true);
+      container.removeEventListener("touchmove", handleTouchMove, true);
+      container.removeEventListener("touchend", resetPinch, true);
+      container.removeEventListener("touchcancel", resetPinch, true);
+    };
+  }, [answerFontSize, showAnswer]);
 
   const dragStartY = useRef<number | null>(null);
   const dragStartHeight = useRef<number>(DEFAULT_PANEL_HEIGHT);
@@ -411,10 +556,37 @@ export default function ProblemPage() {
             </span>
 
             <span className={`h-1.5 w-1.5 rounded-full ${cfg.bar} ml-1`} />
+            <div className="ml-auto flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setEditorFontSize((size) => Math.max(8, size - 1))}
+                disabled={editorFontSize <= 8}
+                aria-label="Zoom out editor text"
+                className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10 disabled:opacity-40"
+              >
+                A−
+              </button>
+              <span className="min-w-8 text-center font-mono text-[10px] text-slate-500">
+                {editorFontSize}px
+              </span>
+              <button
+                type="button"
+                onClick={() => setEditorFontSize((size) => Math.min(28, size + 1))}
+                disabled={editorFontSize >= 28}
+                aria-label="Zoom in editor text"
+                className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10 disabled:opacity-40"
+              >
+                A+
+              </button>
+            </div>
           </div>
 
           {/* Editor */}
-          <div className="flex-1 min-h-0">
+          <div
+            ref={editorContainerRef}
+            className="flex-1 min-h-0"
+            style={{ touchAction: "pan-x pan-y" }}
+          >
             <Editor
               height="100%"
               defaultLanguage="cpp"
@@ -422,7 +594,7 @@ export default function ProblemPage() {
               value={code}
               onChange={(value) => setCode(value ?? "")}
               options={{
-                fontSize: 14,
+                fontSize: editorFontSize,
                 fontFamily: "var(--font-geist-mono), monospace",
                 minimap: { enabled: false },
                 padding: { top: 16 },
@@ -520,7 +692,7 @@ export default function ProblemPage() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal header */}
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-white/10 shrink-0">
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 sm:py-4 border-b border-white/10 shrink-0">
               <div>
                 <h2 className="font-mono text-sm font-semibold text-white">
                   Solution
@@ -531,11 +703,33 @@ export default function ProblemPage() {
                 </p>
               </div>
 
-              <button
-                onClick={() => setShowAnswer(false)}
-                className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors"
-                aria-label="Close answer"
-              >
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setAnswerFontSize((size) => Math.max(8, size - 1))}
+                  disabled={answerFontSize <= 8}
+                  aria-label="Zoom out answer text"
+                  className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10 disabled:opacity-40"
+                >
+                  A−
+                </button>
+                <span className="min-w-8 text-center font-mono text-[10px] text-slate-500">
+                  {answerFontSize}px
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAnswerFontSize((size) => Math.min(28, size + 1))}
+                  disabled={answerFontSize >= 28}
+                  aria-label="Zoom in answer text"
+                  className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10 disabled:opacity-40"
+                >
+                  A+
+                </button>
+                <button
+                  onClick={() => setShowAnswer(false)}
+                  className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors"
+                  aria-label="Close answer"
+                >
                 <svg
                   className="w-4 h-4"
                   fill="none"
@@ -549,24 +743,27 @@ export default function ProblemPage() {
                     d="M6 18L18 6M6 6l12 12"
                   />
                 </svg>
-              </button>
+                </button>
+              </div>
             </div>
 
-            {/* Answer code */}
-            {/* Native scrolling is more reliable than Monaco's touch handling on phones. */}
+            {/* Answer code: custom pinch handling adjusts font size on both layouts. */}
             <div
-              className="flex-1 min-h-0 overflow-auto overscroll-contain touch-pan-x touch-pan-y md:hidden"
-              style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+              ref={answerContainerRef}
+              className="flex-1 min-h-0 overflow-hidden"
+              style={{ touchAction: "pan-x pan-y" }}
             >
-              <pre className="min-w-max p-4 font-mono text-sm leading-relaxed text-slate-200 whitespace-pre">
-                <code>{problem.answer}</code>
-              </pre>
-            </div>
-            {/* Keep the full Monaco experience on tablet and desktop. */}
-            <div
-              className="hidden md:block flex-1 min-h-0"
-              style={{ touchAction: "pan-x pan-y pinch-zoom" }}
-            >
+              {/* Native scrolling is more reliable than Monaco's touch handling on phones. */}
+              <div className="h-full overflow-auto overscroll-contain touch-pan-x touch-pan-y md:hidden">
+                <pre
+                  className="min-w-max p-4 font-mono leading-relaxed text-slate-200 whitespace-pre"
+                  style={{ fontSize: answerFontSize }}
+                >
+                  <code>{problem.answer}</code>
+                </pre>
+              </div>
+              {/* Keep the full Monaco experience on tablet and desktop. */}
+              <div className="hidden md:block h-full min-h-0">
               <Editor
                 height="100%"
                 defaultLanguage="cpp"
@@ -574,7 +771,7 @@ export default function ProblemPage() {
                 value={problem.answer}
                 options={{
                   readOnly: true,
-                  fontSize: 14,
+                  fontSize: answerFontSize,
                   fontFamily: "var(--font-geist-mono), monospace",
                   minimap: { enabled: false },
                   padding: { top: 16, bottom: 16 },
@@ -588,6 +785,7 @@ export default function ProblemPage() {
                   contextmenu: false,
                 }}
               />
+              </div>
             </div>
 
             {/* Modal footer */}
