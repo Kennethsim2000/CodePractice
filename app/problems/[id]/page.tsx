@@ -554,13 +554,19 @@ export default function ProblemPage() {
 
             {/* Answer code */}
             {/* Native scrolling is more reliable than Monaco's touch handling on phones. */}
-            <div className="flex-1 min-h-0 overflow-auto overscroll-contain touch-pan-x touch-pan-y md:hidden">
+            <div
+              className="flex-1 min-h-0 overflow-auto overscroll-contain touch-pan-x touch-pan-y md:hidden"
+              style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+            >
               <pre className="min-w-max p-4 font-mono text-sm leading-relaxed text-slate-200 whitespace-pre">
                 <code>{problem.answer}</code>
               </pre>
             </div>
             {/* Keep the full Monaco experience on tablet and desktop. */}
-            <div className="hidden md:block flex-1 min-h-0">
+            <div
+              className="hidden md:block flex-1 min-h-0"
+              style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+            >
               <Editor
                 height="100%"
                 defaultLanguage="cpp"
