@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -79,6 +79,77 @@ export default function ProblemPage() {
 
   const [panelHeight, setPanelHeight] = useState(DEFAULT_PANEL_HEIGHT);
   const [mobileTab, setMobileTab] = useState<"description" | "editor">("description");
+  const [editorFontSize, setEditorFontSize] = useState(14);
+
+  const editorContainerRef = useRef<HTMLDivElement | null>(null);
+  const pinchStartDistance = useRef<number | null>(null);
+  const pinchStartFontSize = useRef(14);
+
+  useEffect(() => {
+    const container = editorContainerRef.current;
+    if (!container) return;
+
+    const distanceBetweenTouches = (touches: TouchList) => {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    };
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return;
+
+      pinchStartDistance.current = distanceBetweenTouches(event.touches);
+      pinchStartFontSize.current = editorFontSize;
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 2 || pinchStartDistance.current === null) {
+        return;
+      }
+
+      // Prevent the browser from page-zooming; scale the editor text instead.
+      event.preventDefault();
+
+      const scale =
+        distanceBetweenTouches(event.touches) / pinchStartDistance.current;
+      const nextFontSize = Math.min(
+        28,
+        Math.max(8, Math.round(pinchStartFontSize.current * scale)),
+      );
+
+      setEditorFontSize(nextFontSize);
+    };
+
+    const resetPinch = (event: TouchEvent) => {
+      if (event.touches.length < 2) {
+        pinchStartDistance.current = null;
+      }
+    };
+
+    container.addEventListener("touchstart", handleTouchStart, {
+      capture: true,
+      passive: true,
+    });
+    container.addEventListener("touchmove", handleTouchMove, {
+      capture: true,
+      passive: false,
+    });
+    container.addEventListener("touchend", resetPinch, {
+      capture: true,
+      passive: true,
+    });
+    container.addEventListener("touchcancel", resetPinch, {
+      capture: true,
+      passive: true,
+    });
+
+    return () => {
+      container.removeEventListener("touchstart", handleTouchStart, true);
+      container.removeEventListener("touchmove", handleTouchMove, true);
+      container.removeEventListener("touchend", resetPinch, true);
+      container.removeEventListener("touchcancel", resetPinch, true);
+    };
+  }, [editorFontSize]);
 
   const dragStartY = useRef<number | null>(null);
   const dragStartHeight = useRef<number>(DEFAULT_PANEL_HEIGHT);
@@ -411,10 +482,37 @@ export default function ProblemPage() {
             </span>
 
             <span className={`h-1.5 w-1.5 rounded-full ${cfg.bar} ml-1`} />
+            <div className="ml-auto flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setEditorFontSize((size) => Math.max(8, size - 1))}
+                disabled={editorFontSize <= 8}
+                aria-label="Zoom out editor text"
+                className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10 disabled:opacity-40"
+              >
+                A−
+              </button>
+              <span className="min-w-8 text-center font-mono text-[10px] text-slate-500">
+                {editorFontSize}px
+              </span>
+              <button
+                type="button"
+                onClick={() => setEditorFontSize((size) => Math.min(28, size + 1))}
+                disabled={editorFontSize >= 28}
+                aria-label="Zoom in editor text"
+                className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10 disabled:opacity-40"
+              >
+                A+
+              </button>
+            </div>
           </div>
 
           {/* Editor */}
-          <div className="flex-1 min-h-0">
+          <div
+            ref={editorContainerRef}
+            className="flex-1 min-h-0"
+            style={{ touchAction: "pan-x pan-y" }}
+          >
             <Editor
               height="100%"
               defaultLanguage="cpp"
@@ -422,7 +520,7 @@ export default function ProblemPage() {
               value={code}
               onChange={(value) => setCode(value ?? "")}
               options={{
-                fontSize: 14,
+                fontSize: editorFontSize,
                 fontFamily: "var(--font-geist-mono), monospace",
                 minimap: { enabled: false },
                 padding: { top: 16 },
