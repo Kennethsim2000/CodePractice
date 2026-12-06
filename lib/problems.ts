@@ -1020,16 +1020,57 @@ class vector {
     size_t capacity_;
 
 public:
-    vector() {
-        // TODO
-    }
+    vector()
+        : data_(nullptr), len_(0), capacity_(0) {}
 
     ~vector() {
-        // TODO
+        for (size_t i = 0; i < len_; ++i) {
+            data_[i].~T();
+        }
+
+        ::operator delete(data_);
+    }
+
+    void resize(size_t newCapacity) {
+        T* newData =
+            static_cast<T*>(::operator new(sizeof(T) * newCapacity));
+
+        size_t constructed = 0;
+
+        try {
+            for (; constructed < len_; ++constructed) {
+                new (newData + constructed)
+                    T(std::move(data_[constructed]));
+            }
+        } catch (...) {
+            for (size_t i = 0; i < constructed; ++i) {
+                newData[i].~T();
+            }
+
+            ::operator delete(newData);
+            throw;
+        }
+
+        for (size_t i = 0; i < len_; ++i) {
+            data_[i].~T();
+        }
+
+        ::operator delete(data_);
+
+        data_ = newData;
+        capacity_ = newCapacity;
     }
 
     void push_back(const T& value) {
-        // TODO
+        if (len_ == capacity_) {
+            size_t newCapacity =
+                capacity_ == 0 ? 1 : capacity_ * 2;
+
+            resize(newCapacity);
+        }
+
+        new (data_ + len_) T(value);
+        ++len_;
     }
 
     // TODO: Implement the copy constructor.
@@ -1069,15 +1110,15 @@ int main() {
     for (size_t i = 0; i < original.size(); ++i)
         cout << original[i] << " ";
 
-    cout << "\\nCopied: ";
+    cout << "\nCopied: ";
     for (size_t i = 0; i < copied.size(); ++i)
         cout << copied[i] << " ";
 
-    cout << "\\nAssigned: ";
+    cout << "\nAssigned: ";
     for (size_t i = 0; i < assigned.size(); ++i)
         cout << assigned[i] << " ";
 
-    cout << "\\n";
+    cout << "\n";
 
     return 0;
 }
