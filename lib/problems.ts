@@ -969,45 +969,33 @@ int main() {
   },
   {
     id: 12,
-    title: "Implement Vector Copy Semantics",
+    title: "Implement Vector Copy Constructor",
     category: "Vector",
     difficulty: "Medium",
-    tags: ["C++", "Copy Constructor", "Copy Assignment", "Rule of 3"],
-    description: `Extend a manually managed vector by implementing its copy constructor
-and copy assignment operator.
+    tags: ["C++","Copy Constructor","Deep Copy","Exception Safety"],
+    description: `Implement the copy constructor for a manually managed vector.
 
-The vector owns dynamically allocated memory, so the default copy operations
-would perform a shallow copy of data_.
+The default constructor, destructor, resize(), and push_back() are already implemented. Your task is only to implement:
 
-This is incorrect because two vectors would then point to the same memory.
+    vector(const vector& other)
 
-Implement:
+The copy constructor must perform a deep copy. The new vector must own its
+own buffer and copy-construct each element from other. It must preserve the
+source vector's size and capacity.
 
-1. Copy constructor
-2. Copy assignment operator
+Exception-safety hint:
+----------------------
+Copy-constructing an element can throw. Use a try/catch block around the
+loop that constructs elements.
 
-Both operations must perform a deep copy.
+Keep track of how many elements have been successfully constructed. If a
+later construction throws:
+1. Call the destructor for each element already constructed in the new buffer.
+2. Release the new raw memory with ::operator delete().
+3. Rethrow the original exception using throw;.
 
-Copy constructor:
------------------
-Create a new memory buffer and copy-construct every element from the source.
-
-Copy assignment:
-----------------
-1. Check for self-assignment.
-2. Allocate the new buffer first.
-3. Copy-construct every element.
-4. Destroy the old elements.
-5. Release the old buffer.
-6. Replace the old buffer with the new one.
-
-Allocating the new buffer before destroying the old one gives the operation
-stronger exception safety: if copying an element throws, the original vector
-should remain unchanged.
-
-You may assume the vector already supports size(), capacity(), push_back(),
-resize(), and destruction.`,
-
+Remember: ::operator new() allocates raw memory only. It does not construct
+objects. Placement new constructs each element individually.`,
     starterCode: `#include <iostream>
 #include <new>
 #include <utility>
@@ -1077,11 +1065,6 @@ public:
     vector(const vector& other) {
     }
 
-    // TODO: Implement copy assignment.
-    vector& operator=(const vector& other) {
-        return *this;
-    }
-
     size_t size() const {
         return len_;
     }
@@ -1093,16 +1076,11 @@ public:
 
 int main() {
     vector<int> original;
-
     original.push_back(10);
     original.push_back(20);
     original.push_back(30);
 
-    vector<int> copied(original);
-
-    vector<int> assigned;
-    assigned.push_back(100);
-    assigned = original;
+    vector<int> copy(original);
 
     original[0] = 999;
 
@@ -1110,20 +1088,14 @@ int main() {
     for (size_t i = 0; i < original.size(); ++i)
         cout << original[i] << " ";
 
-    cout << "\nCopied: ";
-    for (size_t i = 0; i < copied.size(); ++i)
-        cout << copied[i] << " ";
+    cout << "\\nIndependent copy: ";
+    for (size_t i = 0; i < copy.size(); ++i)
+        cout << copy[i] << " ";
 
-    cout << "\nAssigned: ";
-    for (size_t i = 0; i < assigned.size(); ++i)
-        cout << assigned[i] << " ";
-
-    cout << "\n";
-
+    cout << "\\n";
     return 0;
 }
 `,
-
     answer: `#include <iostream>
 #include <new>
 #include <utility>
@@ -1147,65 +1119,16 @@ public:
         ::operator delete(data_);
     }
 
-    void push_back(const T& value) {
-        if (len_ == capacity_) {
-            size_t newCapacity =
-                capacity_ == 0 ? 1 : capacity_ * 2;
-
-            T* newData =
-                static_cast<T*>(::operator new(sizeof(T) * newCapacity));
-
-            for (size_t i = 0; i < len_; ++i) {
-                new (newData + i) T(std::move(data_[i]));
-                data_[i].~T();
-            }
-
-            ::operator delete(data_);
-
-            data_ = newData;
-            capacity_ = newCapacity;
-        }
-
-        new (data_ + len_) T(value);
-        ++len_;
-    }
-
-    vector(const vector& other)
-        : data_(nullptr),
-          len_(0),
-          capacity_(other.capacity_) {
-
-        data_ = static_cast<T*>(
-            ::operator new(sizeof(T) * capacity_));
-
-        try {
-            for (; len_ < other.len_; ++len_) {
-                new (data_ + len_) T(other.data_[len_]);
-            }
-        } catch (...) {
-            for (size_t i = 0; i < len_; ++i) {
-                data_[i].~T();
-            }
-
-            ::operator delete(data_);
-            throw;
-        }
-    }
-
-    vector& operator=(const vector& other) {
-        if (this == &other) {
-            return *this;
-        }
-
-        T* newData = static_cast<T*>(
-            ::operator new(sizeof(T) * other.capacity_));
+    void resize(size_t newCapacity) {
+        T* newData =
+            static_cast<T*>(::operator new(sizeof(T) * newCapacity));
 
         size_t constructed = 0;
 
         try {
-            for (; constructed < other.len_; ++constructed) {
+            for (; constructed < len_; ++constructed) {
                 new (newData + constructed)
-                    T(other.data_[constructed]);
+                    T(std::move(data_[constructed]));
             }
         } catch (...) {
             for (size_t i = 0; i < constructed; ++i) {
@@ -1220,6 +1143,323 @@ public:
             data_[i].~T();
         }
 
+        ::operator delete(data_);
+
+        data_ = newData;
+        capacity_ = newCapacity;
+    }
+
+    void push_back(const T& value) {
+        if (len_ == capacity_) {
+            size_t newCapacity =
+                capacity_ == 0 ? 1 : capacity_ * 2;
+
+            resize(newCapacity);
+        }
+
+        new (data_ + len_) T(value);
+        ++len_;
+    }
+
+    vector(const vector& other)
+        : data_(nullptr), len_(0), capacity_(other.capacity_) {
+
+        if (capacity_ == 0) {
+            return;
+        }
+
+        data_ = static_cast<T*>(
+            ::operator new(sizeof(T) * capacity_));
+
+        try {
+            for (; len_ < other.len_; ++len_) {
+                new (data_ + len_) T(other.data_[len_]);
+            }
+        } catch (...) {
+            // Destroy every element that was successfully constructed.
+            for (size_t i = 0; i < len_; ++i) {
+                data_[i].~T();
+            }
+
+            ::operator delete(data_);
+            throw;
+        }
+    }
+
+    size_t size() const {
+        return len_;
+    }
+
+    T& operator[](size_t index) {
+        return data_[index];
+    }
+};
+
+int main() {
+    vector<int> original;
+    original.push_back(10);
+    original.push_back(20);
+    original.push_back(30);
+
+    vector<int> copy(original);
+
+    original[0] = 999;
+
+    cout << "Original: ";
+    for (size_t i = 0; i < original.size(); ++i)
+        cout << original[i] << " ";
+
+    cout << "\\nIndependent copy: ";
+    for (size_t i = 0; i < copy.size(); ++i)
+        cout << copy[i] << " ";
+
+    cout << "\\n";
+    return 0;
+}
+`,
+    testCases: [
+      {
+        input: "",
+        expectedOutput:
+          "Original: 999 20 30 \nIndependent copy: 10 20 30",
+      },
+    ],
+  },
+  {
+    id: 15,
+    title: "Implement Vector Copy Assignment",
+    category: "Vector",
+    difficulty: "Medium",
+    tags: ["C++","Copy Assignment","Deep Copy","Exception Safety","Rule of 3"],
+    description: `Implement the copy assignment operator for a manually managed vector.
+
+The default constructor, destructor, resize(), and push_back() are already implemented. Your task is only to implement:
+
+    vector& operator=(const vector& other)
+
+The assignment operator must perform a deep copy and return *this.
+
+Requirements:
+1. Handle self-assignment (this == &other).
+2. Allocate a new buffer with the source vector's capacity.
+3. Copy-construct the source elements into the new buffer.
+4. Only after all copies succeed, destroy the current elements and release
+   the current buffer.
+5. Take ownership of the new buffer and update size and capacity.
+
+Exception-safety hint:
+----------------------
+Use try/catch around the element-copying loop and track the number of
+successfully constructed elements.
+
+If a copy throws:
+1. Call the destructor for each element already constructed in the new buffer.
+2. Release the new raw memory with ::operator delete().
+3. Rethrow using throw;.
+
+Do not destroy or overwrite the current vector until the new copy is complete.
+This gives copy assignment the strong exception guarantee: on failure, the
+left-hand side remains unchanged.`,
+    starterCode: `#include <iostream>
+#include <new>
+#include <utility>
+using namespace std;
+
+template <typename T>
+class vector {
+    T* data_;
+    size_t len_;
+    size_t capacity_;
+
+public:
+    vector()
+        : data_(nullptr), len_(0), capacity_(0) {}
+
+    ~vector() {
+        for (size_t i = 0; i < len_; ++i) {
+            data_[i].~T();
+        }
+
+        ::operator delete(data_);
+    }
+
+    void resize(size_t newCapacity) {
+        T* newData =
+            static_cast<T*>(::operator new(sizeof(T) * newCapacity));
+
+        size_t constructed = 0;
+
+        try {
+            for (; constructed < len_; ++constructed) {
+                new (newData + constructed)
+                    T(std::move(data_[constructed]));
+            }
+        } catch (...) {
+            for (size_t i = 0; i < constructed; ++i) {
+                newData[i].~T();
+            }
+
+            ::operator delete(newData);
+            throw;
+        }
+
+        for (size_t i = 0; i < len_; ++i) {
+            data_[i].~T();
+        }
+
+        ::operator delete(data_);
+
+        data_ = newData;
+        capacity_ = newCapacity;
+    }
+
+    void push_back(const T& value) {
+        if (len_ == capacity_) {
+            size_t newCapacity =
+                capacity_ == 0 ? 1 : capacity_ * 2;
+
+            resize(newCapacity);
+        }
+
+        new (data_ + len_) T(value);
+        ++len_;
+    }
+
+    // TODO: Implement copy assignment.
+    vector& operator=(const vector& other) {
+        return *this;
+    }
+
+    size_t size() const {
+        return len_;
+    }
+
+    T& operator[](size_t index) {
+        return data_[index];
+    }
+};
+
+int main() {
+    vector<int> original;
+    original.push_back(10);
+    original.push_back(20);
+    original.push_back(30);
+
+    vector<int> copy;
+    copy.push_back(100);
+    copy = original;
+
+    original[0] = 999;
+
+    cout << "Original: ";
+    for (size_t i = 0; i < original.size(); ++i)
+        cout << original[i] << " ";
+
+    cout << "\\nIndependent copy: ";
+    for (size_t i = 0; i < copy.size(); ++i)
+        cout << copy[i] << " ";
+
+    cout << "\\n";
+    return 0;
+}
+`,
+    answer: `#include <iostream>
+#include <new>
+#include <utility>
+using namespace std;
+
+template <typename T>
+class vector {
+    T* data_;
+    size_t len_;
+    size_t capacity_;
+
+public:
+    vector()
+        : data_(nullptr), len_(0), capacity_(0) {}
+
+    ~vector() {
+        for (size_t i = 0; i < len_; ++i) {
+            data_[i].~T();
+        }
+
+        ::operator delete(data_);
+    }
+
+    void resize(size_t newCapacity) {
+        T* newData =
+            static_cast<T*>(::operator new(sizeof(T) * newCapacity));
+
+        size_t constructed = 0;
+
+        try {
+            for (; constructed < len_; ++constructed) {
+                new (newData + constructed)
+                    T(std::move(data_[constructed]));
+            }
+        } catch (...) {
+            for (size_t i = 0; i < constructed; ++i) {
+                newData[i].~T();
+            }
+
+            ::operator delete(newData);
+            throw;
+        }
+
+        for (size_t i = 0; i < len_; ++i) {
+            data_[i].~T();
+        }
+
+        ::operator delete(data_);
+
+        data_ = newData;
+        capacity_ = newCapacity;
+    }
+
+    void push_back(const T& value) {
+        if (len_ == capacity_) {
+            size_t newCapacity =
+                capacity_ == 0 ? 1 : capacity_ * 2;
+
+            resize(newCapacity);
+        }
+
+        new (data_ + len_) T(value);
+        ++len_;
+    }
+
+    vector& operator=(const vector& other) {
+        if (this == &other) {
+            return *this;
+        }
+
+        T* newData = nullptr;
+        if (other.capacity_ > 0) {
+            newData = static_cast<T*>(
+                ::operator new(sizeof(T) * other.capacity_));
+        }
+
+        size_t constructed = 0;
+
+        try {
+            for (; constructed < other.len_; ++constructed) {
+                new (newData + constructed)
+                    T(other.data_[constructed]);
+            }
+        } catch (...) {
+            // Destroy every element that was successfully constructed.
+            for (size_t i = 0; i < constructed; ++i) {
+                newData[i].~T();
+            }
+
+            ::operator delete(newData);
+            throw;
+        }
+
+        // Only replace the current contents after the copy succeeds.
+        for (size_t i = 0; i < len_; ++i) {
+            data_[i].~T();
+        }
         ::operator delete(data_);
 
         data_ = newData;
@@ -1240,16 +1480,13 @@ public:
 
 int main() {
     vector<int> original;
-
     original.push_back(10);
     original.push_back(20);
     original.push_back(30);
 
-    vector<int> copied(original);
-
-    vector<int> assigned;
-    assigned.push_back(100);
-    assigned = original;
+    vector<int> copy;
+    copy.push_back(100);
+    copy = original;
 
     original[0] = 999;
 
@@ -1257,25 +1494,19 @@ int main() {
     for (size_t i = 0; i < original.size(); ++i)
         cout << original[i] << " ";
 
-    cout << "\\nCopied: ";
-    for (size_t i = 0; i < copied.size(); ++i)
-        cout << copied[i] << " ";
-
-    cout << "\\nAssigned: ";
-    for (size_t i = 0; i < assigned.size(); ++i)
-        cout << assigned[i] << " ";
+    cout << "\\nIndependent copy: ";
+    for (size_t i = 0; i < copy.size(); ++i)
+        cout << copy[i] << " ";
 
     cout << "\\n";
-
     return 0;
 }
 `,
-
     testCases: [
       {
         input: "",
         expectedOutput:
-          "Original: 999 20 30 \nCopied: 10 20 30 \nAssigned: 10 20 30",
+          "Original: 999 20 30 \nIndependent copy: 10 20 30",
       },
     ],
   },
