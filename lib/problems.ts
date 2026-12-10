@@ -1616,7 +1616,7 @@ int main() {
                 "expectedOutput": "0\\nFREED\\nINVALID\\n0"
           }
     ],
-  }
+  },
   {
     id: 21,
     title: "Understand Bitwise AND, OR, and XOR",
