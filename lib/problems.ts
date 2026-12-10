@@ -1572,7 +1572,7 @@ int main() {
     testCases: [
           {
                 "input": "32 7\\nALLOC 10\\nALLOC 8\\nFREE 0\\nALLOC 15\\nFREE 10\\nALLOC 18\\nALLOC 5",
-                "expectedOutput": "0\\n10\\nFREED\\n18\\nFREED\\n-1\\n0"
+                "expectedOutput": "0\\n10\\nFREED\\n-1\\nFREED\\n-1\\n0"
           },
           {
                 "input": "16 5\\nALLOC 8\\nFREE 0\\nFREE 0\\nALLOC 16",
@@ -1600,7 +1600,7 @@ int main() {
     testCases: [
           {
                 "input": "32 7\\nALLOC 10\\nALLOC 8\\nFREE 0\\nALLOC 15\\nFREE 10\\nALLOC 18\\nALLOC 5",
-                "expectedOutput": "0\\n10\\nFREED\\n18\\nFREED\\n0\\n18"
+                "expectedOutput": "0\\n10\\nFREED\\n-1\\nFREED\\n0\\n18"
           },
           {
                 "input": "16 5\\nALLOC 8\\nALLOC 8\\nFREE 0\\nFREE 8\\nALLOC 16",
