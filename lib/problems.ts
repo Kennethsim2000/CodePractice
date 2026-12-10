@@ -6,7 +6,8 @@ export type Category =
   | "Memory Management"
   | "Concurrency"
   | "Data Structures"
-  | "Systems Programming";
+  | "Systems Programming"
+  | "Bitwise Operations";
 
 export interface TestCase {
   input: string;
@@ -1615,7 +1616,324 @@ int main() {
                 "expectedOutput": "0\\nFREED\\nINVALID\\n0"
           }
     ],
-  }
+  },
+  {
+    id: 22,
+    title: "Check Whether a Number Is a Power of Two",
+    category: "Bitwise Operations",
+    difficulty: "Easy",
+    tags: ["C++", "Bitwise", "AND", "Power of Two"],
+    description: `Given a non-negative integer n, print YES if it is a power of two. Otherwise, print NO.
+
+A positive power of two has exactly one bit set in its binary representation:
+
+1  = 0001
+2  = 0010
+4  = 0100
+8  = 1000
+16 = 10000
+
+A useful bitwise trick is:
+n & (n - 1)
+
+For a positive power of two, this expression removes its only set bit and produces zero.
+
+Important:
+- Zero is NOT a power of two.
+- Check n > 0 as well as the bitwise expression.
+
+Example
+-------
+Input:
+16
+
+Output:
+YES
+
+Hint
+----
+The condition is:
+n > 0 && (n & (n - 1)) == 0
+
+Try tracing it with n = 8 and n = 10 in binary.`,
+    starterCode: `#include <iostream>
+using namespace std;
+
+int main() {
+    unsigned int n;
+    cin >> n;
+
+    // TODO: check whether n is positive and n & (n - 1) equals zero.
+    // Print YES or NO.
+
+    return 0;
+}
+`,
+    answer: `#include <iostream>
+using namespace std;
+
+int main() {
+    unsigned int n;
+    cin >> n;
+
+    if (n > 0 && (n & (n - 1)) == 0) {
+        cout << "YES\\n";
+    } else {
+        cout << "NO\\n";
+    }
+
+    return 0;
+}
+`,
+    testCases: [
+      { input: "1", expectedOutput: "YES" },
+      { input: "8", expectedOutput: "YES" },
+      { input: "16", expectedOutput: "YES" },
+      { input: "10", expectedOutput: "NO" },
+      { input: "0", expectedOutput: "NO" },
+    ],
+  },
+  {
+    id: 23,
+    title: "Check Whether the K-th Bit Is Set",
+    category: "Bitwise Operations",
+    difficulty: "Easy",
+    tags: ["C++", "Bitwise", "Bit Mask", "Shift"],
+    description: `Given a non-negative integer n and a bit position k, print 1 if bit k is set, or 0 otherwise.
+
+Bit positions are zero-based: the rightmost bit is position 0.
+
+For example, 10 in binary is 1010:
+- Bit 0 is 0.
+- Bit 1 is 1.
+- Bit 2 is 0.
+- Bit 3 is 1.
+
+You can move bit k to the rightmost position using:
+n >> k
+
+Then use & 1 to keep only its last bit:
+(n >> k) & 1
+
+Input format:
+Two integers n and k, where 0 <= k < 32.
+
+Example
+-------
+Input:
+10 3
+
+Output:
+1
+
+Hint
+----
+The expression (n >> k) & 1 extracts the bit at position k.
+The right shift moves that bit to position 0; AND with 1 removes all other bits.`,
+    starterCode: `#include <iostream>
+using namespace std;
+
+int main() {
+    unsigned int n;
+    int k;
+    cin >> n >> k;
+
+    // TODO: extract bit k and print either 1 or 0.
+
+    return 0;
+}
+`,
+    answer: `#include <iostream>
+using namespace std;
+
+int main() {
+    unsigned int n;
+    int k;
+    cin >> n >> k;
+
+    cout << ((n >> k) & 1U) << "\\n";
+
+    return 0;
+}
+`,
+    testCases: [
+      { input: "10 1", expectedOutput: "1" },
+      { input: "10 3", expectedOutput: "1" },
+      { input: "10 2", expectedOutput: "0" },
+      { input: "0 0", expectedOutput: "0" },
+      { input: "15 3", expectedOutput: "1" },
+    ],
+  },
+  {
+    id: 24,
+    title: "Set, Clear, or Toggle a Bit",
+    category: "Bitwise Operations",
+    difficulty: "Medium",
+    tags: ["C++", "Bitwise", "Bit Mask", "AND", "OR", "XOR", "NOT"],
+    description: `Given an integer n, a bit position k, and an operation, modify bit k and print the resulting integer.
+
+Supported operations:
+- SET: change bit k to 1.
+- CLEAR: change bit k to 0.
+- TOGGLE: flip bit k (0 becomes 1, and 1 becomes 0).
+
+Bit positions are zero-based, and 0 <= k < 32.
+
+Useful bitwise expressions:
+- Set: n | (1U << k)
+- Clear: n & ~(1U << k)
+- Toggle: n ^ (1U << k)
+
+The expression (1U << k) creates a mask with only bit k set.
+
+Example
+-------
+Input:
+10 0 TOGGLE
+
+Output:
+11
+
+Hint
+----
+First construct the mask:
+unsigned int mask = 1U << k;
+
+Then choose the appropriate operator:
+- OR (|) sets a bit.
+- AND with NOT (& ~) clears a bit.
+- XOR (^) toggles a bit.`,
+    starterCode: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    unsigned int n;
+    int k;
+    string operation;
+    cin >> n >> k >> operation;
+
+    // TODO: create a mask for bit k.
+    // Apply SET, CLEAR, or TOGGLE and print the result.
+
+    return 0;
+}
+`,
+    answer: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    unsigned int n;
+    int k;
+    string operation;
+    cin >> n >> k >> operation;
+
+    unsigned int mask = 1U << k;
+
+    if (operation == "SET") {
+        n = n | mask;
+    } else if (operation == "CLEAR") {
+        n = n & ~mask;
+    } else if (operation == "TOGGLE") {
+        n = n ^ mask;
+    }
+
+    cout << n << "\\n";
+
+    return 0;
+}
+`,
+    testCases: [
+      { input: "16 2 SET", expectedOutput: "20" },
+      { input: "16 2 CLEAR", expectedOutput: "16" },
+      { input: "16 2 TOGGLE", expectedOutput: "20" },
+      { input: "10 1 CLEAR", expectedOutput: "8" },
+      { input: "10 0 TOGGLE", expectedOutput: "11" },
+    ],
+  },
+  {
+    id: 25,
+    title: "Align an Offset to a Power-of-Two Boundary",
+    category: "Bitwise Operations",
+    difficulty: "Medium",
+    tags: ["C++", "Bitwise", "Alignment", "Memory Management", "Bit Mask"],
+    description: `Given a memory offset and an alignment, round the offset up to the next address that is a multiple of alignment.
+
+The alignment is guaranteed to be a positive power of two. The input values are small enough that the addition will not overflow.
+
+For example, if offset = 10 and alignment = 8, the next multiple of 8 is 16.
+
+The required expression is:
+(offset + alignment - 1) & ~(alignment - 1)
+
+Break it into two parts:
+
+1. offset + alignment - 1
+   This moves the value far enough forward that clearing the lower bits will round it up rather than down.
+
+2. ~(alignment - 1)
+   For alignment = 8:
+   alignment - 1 = 7  = 00000111
+   ~(alignment - 1)  = 11111000
+
+   The mask has zeroes in the lowest three bit positions. AND clears those bits.
+
+Example
+-------
+Input:
+10 8
+
+Output:
+16
+
+More examples:
+- 16 aligned to 8 remains 16.
+- 17 aligned to 8 becomes 24.
+- 10 aligned to 4 becomes 12.
+
+Hint
+----
+Implement the expression exactly, using parentheses to make the order clear:
+(offset + alignment - 1) & ~(alignment - 1)
+
+This bit-mask formula works because alignment is a power of two.`,
+    starterCode: `#include <iostream>
+using namespace std;
+
+int main() {
+    size_t offset, alignment;
+    cin >> offset >> alignment;
+
+    // TODO: round offset up to the next multiple of alignment
+    // using the bitwise alignment formula.
+
+    return 0;
+}
+`,
+    answer: `#include <iostream>
+using namespace std;
+
+int main() {
+    size_t offset, alignment;
+    cin >> offset >> alignment;
+
+    size_t alignedOffset =
+        (offset + alignment - 1) & ~(alignment - 1);
+
+    cout << alignedOffset << "\\n";
+
+    return 0;
+}
+`,
+    testCases: [
+      { input: "10 8", expectedOutput: "16" },
+      { input: "16 8", expectedOutput: "16" },
+      { input: "17 8", expectedOutput: "24" },
+      { input: "20 8", expectedOutput: "24" },
+      { input: "10 4", expectedOutput: "12" },
+    ],
+  },
 ];
 
 export function getProblem(id: number): Problem | undefined {
