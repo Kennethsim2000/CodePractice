@@ -1511,253 +1511,27 @@ int main() {
     ],
   },
   {
-    id: 13,
-    title: "Implement Vector Move Semantics",
+    id: 16,
+    title: "Implement Vector Move Constructor",
     category: "Vector",
     difficulty: "Medium",
-    tags: [
-      "C++",
-      "Move Semantics",
-      "Move Constructor",
-      "Move Assignment",
-      "Rule of 5",
-    ],
-    description: `Implement move semantics for a manually managed vector.
-
-A vector owns a dynamically allocated buffer. Copying a large vector requires
-allocating a new buffer and copying every element.
-
-Moving allows us to transfer ownership of the existing buffer instead.
-
-Implement:
-
-1. Move constructor
-2. Move assignment operator
-
-Move constructor:
------------------
-Transfer data_, len_, and capacity_ from the source vector.
-
-Then reset the source vector to an empty state:
-
-data_ = nullptr
-len_ = 0
-capacity_ = 0
-
-Move assignment:
-----------------
-1. Protect against self-move-assignment.
-2. Destroy the current elements.
-3. Release the current buffer.
-4. Take ownership of the source buffer.
-5. Reset the source vector.
-
-Both operations should be noexcept.
-
-After a vector has been moved from, it must remain valid and destructible.
-Its size should be zero.`,
-
-    starterCode: `#include <iostream>
-#include <new>
-#include <utility>
-using namespace std;
-
-template <typename T>
-class vector {
-    T* data_;
-    size_t len_;
-    size_t capacity_;
-
-public:
-    vector() {
-        // TODO
-    }
-
-    ~vector() {
-        // TODO
-    }
-
-    void push_back(const T& value) {
-        // TODO
-    }
-
-    // TODO: Implement move constructor.
-    vector(vector&& other) noexcept {
-    }
-
-    // TODO: Implement move assignment.
-    vector& operator=(vector&& other) noexcept {
-        return *this;
-    }
-
-    size_t size() const {
-        return len_;
-    }
-
-    T& operator[](size_t index) {
-        return data_[index];
-    }
-};
-
-int main() {
-    vector<int> original;
-
-    original.push_back(10);
-    original.push_back(20);
-    original.push_back(30);
-
-    vector<int> moved(std::move(original));
-
-    cout << "Moved vector: ";
-    for (size_t i = 0; i < moved.size(); ++i)
-        cout << moved[i] << " ";
-
-    cout << "\\nOriginal size after move: "
-         << original.size() << "\\n";
-
-    vector<int> assigned;
-    assigned.push_back(100);
-
-    assigned = std::move(moved);
-
-    cout << "Move-assigned vector: ";
-    for (size_t i = 0; i < assigned.size(); ++i)
-        cout << assigned[i] << " ";
-
-    cout << "\\nMoved size after move assignment: "
-         << moved.size() << "\\n";
-
-    return 0;
-}
-`,
-
-    answer: `#include <iostream>
-#include <new>
-#include <utility>
-using namespace std;
-
-template <typename T>
-class vector {
-    T* data_;
-    size_t len_;
-    size_t capacity_;
-
-public:
-    vector()
-        : data_(nullptr), len_(0), capacity_(0) {}
-
-    ~vector() {
-        for (size_t i = 0; i < len_; ++i) {
-            data_[i].~T();
-        }
-
-        ::operator delete(data_);
-    }
-
-    void push_back(const T& value) {
-        if (len_ == capacity_) {
-            size_t newCapacity =
-                capacity_ == 0 ? 1 : capacity_ * 2;
-
-            T* newData =
-                static_cast<T*>(::operator new(sizeof(T) * newCapacity));
-
-            for (size_t i = 0; i < len_; ++i) {
-                new (newData + i) T(std::move(data_[i]));
-                data_[i].~T();
-            }
-
-            ::operator delete(data_);
-
-            data_ = newData;
-            capacity_ = newCapacity;
-        }
-
-        new (data_ + len_) T(value);
-        ++len_;
-    }
-
-    vector(vector&& other) noexcept
-        : data_(other.data_),
-          len_(other.len_),
-          capacity_(other.capacity_) {
-
-        other.data_ = nullptr;
-        other.len_ = 0;
-        other.capacity_ = 0;
-    }
-
-    vector& operator=(vector&& other) noexcept {
-        if (this == &other) {
-            return *this;
-        }
-
-        for (size_t i = 0; i < len_; ++i) {
-            data_[i].~T();
-        }
-
-        ::operator delete(data_);
-
-        data_ = other.data_;
-        len_ = other.len_;
-        capacity_ = other.capacity_;
-
-        other.data_ = nullptr;
-        other.len_ = 0;
-        other.capacity_ = 0;
-
-        return *this;
-    }
-
-    size_t size() const {
-        return len_;
-    }
-
-    T& operator[](size_t index) {
-        return data_[index];
-    }
-};
-
-int main() {
-    vector<int> original;
-
-    original.push_back(10);
-    original.push_back(20);
-    original.push_back(30);
-
-    vector<int> moved(std::move(original));
-
-    cout << "Moved vector: ";
-    for (size_t i = 0; i < moved.size(); ++i)
-        cout << moved[i] << " ";
-
-    cout << "\\nOriginal size after move: "
-         << original.size() << "\\n";
-
-    vector<int> assigned;
-    assigned.push_back(100);
-
-    assigned = std::move(moved);
-
-    cout << "Move-assigned vector: ";
-    for (size_t i = 0; i < assigned.size(); ++i)
-        cout << assigned[i] << " ";
-
-    cout << "\\nMoved size after move assignment: "
-         << moved.size() << "\\n";
-
-    return 0;
-}
-`,
-
-    testCases: [
-      {
-        input: "",
-        expectedOutput:
-          "Moved vector: 10 20 30 \nOriginal size after move: 0\nMove-assigned vector: 10 20 30 \nMoved size after move assignment: 0",
-      },
-    ],
+    tags: ["C++", "Move Constructor", "Move Semantics", "Resource Ownership"],
+    description: "Implement the move constructor for a manually managed vector.\n\nImplement:\n    vector(vector&& other) noexcept\n\nRequirements:\n1. Transfer data_, len_, and capacity_ from other to the new vector.\n2. Reset other.data_ to nullptr.\n3. Reset other.len_ and other.capacity_ to 0.\n4. Do not allocate a new buffer or copy individual elements.\n\nThe moved-from vector must remain valid, destructible, and reusable. Its size\nshould be zero immediately after the move.",
+    starterCode: "#include <iostream>\n#include <new>\n#include <utility>\nusing namespace std;\n\ntemplate <typename T>\nclass vector {\n    T* data_;\n    size_t len_;\n    size_t capacity_;\n\npublic:\n    vector() : data_(nullptr), len_(0), capacity_(0) {}\n\n    ~vector() {\n        for (size_t i = 0; i < len_; ++i) data_[i].~T();\n        ::operator delete(data_);\n    }\n\n    void push_back(const T& value) {\n        if (len_ == capacity_) {\n            size_t newCapacity = capacity_ == 0 ? 1 : capacity_ * 2;\n            T* newData = static_cast<T*>(::operator new(sizeof(T) * newCapacity));\n            for (size_t i = 0; i < len_; ++i) {\n                new (newData + i) T(std::move(data_[i]));\n                data_[i].~T();\n            }\n            ::operator delete(data_);\n            data_ = newData;\n            capacity_ = newCapacity;\n        }\n        new (data_ + len_) T(value);\n        ++len_;\n    }\n\n    size_t size() const { return len_; }\n    T& operator[](size_t index) { return data_[index]; }\n    // TODO: Implement the move constructor.\n    vector(vector&& other) noexcept {\n    }\n};\n\nint main() {\n    vector<int> original;\n    original.push_back(10);\n    original.push_back(20);\n    original.push_back(30);\n\n    vector<int> moved(std::move(original));\n\n    cout << \"Moved vector: \";\n    for (size_t i = 0; i < moved.size(); ++i) cout << moved[i] << \" \";\n    cout << \"\\nOriginal size after move: \" << original.size() << \"\\n\";\n\n    original.push_back(99);\n    cout << \"Reused original: \" << original[0] << \"\\n\";\n    return 0;\n}\n",
+    answer: "#include <iostream>\n#include <new>\n#include <utility>\nusing namespace std;\n\ntemplate <typename T>\nclass vector {\n    T* data_;\n    size_t len_;\n    size_t capacity_;\n\npublic:\n    vector() : data_(nullptr), len_(0), capacity_(0) {}\n\n    ~vector() {\n        for (size_t i = 0; i < len_; ++i) data_[i].~T();\n        ::operator delete(data_);\n    }\n\n    void push_back(const T& value) {\n        if (len_ == capacity_) {\n            size_t newCapacity = capacity_ == 0 ? 1 : capacity_ * 2;\n            T* newData = static_cast<T*>(::operator new(sizeof(T) * newCapacity));\n            for (size_t i = 0; i < len_; ++i) {\n                new (newData + i) T(std::move(data_[i]));\n                data_[i].~T();\n            }\n            ::operator delete(data_);\n            data_ = newData;\n            capacity_ = newCapacity;\n        }\n        new (data_ + len_) T(value);\n        ++len_;\n    }\n\n    size_t size() const { return len_; }\n    T& operator[](size_t index) { return data_[index]; }\n    vector(vector&& other) noexcept\n        : data_(other.data_), len_(other.len_), capacity_(other.capacity_) {\n        other.data_ = nullptr;\n        other.len_ = 0;\n        other.capacity_ = 0;\n    }\n};\n\nint main() {\n    vector<int> original;\n    original.push_back(10);\n    original.push_back(20);\n    original.push_back(30);\n\n    vector<int> moved(std::move(original));\n\n    cout << \"Moved vector: \";\n    for (size_t i = 0; i < moved.size(); ++i) cout << moved[i] << \" \";\n    cout << \"\\nOriginal size after move: \" << original.size() << \"\\n\";\n\n    original.push_back(99);\n    cout << \"Reused original: \" << original[0] << \"\\n\";\n    return 0;\n}\n",
+    testCases: [{ input: "", expectedOutput: "Moved vector: 10 20 30 \nOriginal size after move: 0\nReused original: 99" }],
   },
+  {
+    id: 17,
+    title: "Implement Vector Move Assignment",
+    category: "Vector",
+    difficulty: "Medium",
+    tags: ["C++", "Move Assignment", "Move Semantics", "Resource Ownership"],
+    description: "Implement the move assignment operator for a manually managed vector.\n\nImplement:\n    vector& operator=(vector&& other) noexcept\n\nRequirements:\n1. Handle self-move-assignment (this == &other).\n2. Destroy the destination's currently constructed elements.\n3. Release the destination's current raw buffer.\n4. Transfer data_, len_, and capacity_ from other.\n5. Reset the source members to nullptr, 0, and 0.\n6. Return *this.\n\nThe moved-from source must remain valid and destructible, with size() == 0.\n\nUnlike copy assignment, move assignment does not allocate a new buffer or\ncopy elements. It transfers ownership of the existing allocation.",
+    starterCode: "#include <iostream>\n#include <new>\n#include <utility>\nusing namespace std;\n\ntemplate <typename T>\nclass vector {\n    T* data_;\n    size_t len_;\n    size_t capacity_;\n\npublic:\n    vector() : data_(nullptr), len_(0), capacity_(0) {}\n\n    ~vector() {\n        for (size_t i = 0; i < len_; ++i) data_[i].~T();\n        ::operator delete(data_);\n    }\n\n    void push_back(const T& value) {\n        if (len_ == capacity_) {\n            size_t newCapacity = capacity_ == 0 ? 1 : capacity_ * 2;\n            T* newData = static_cast<T*>(::operator new(sizeof(T) * newCapacity));\n            for (size_t i = 0; i < len_; ++i) {\n                new (newData + i) T(std::move(data_[i]));\n                data_[i].~T();\n            }\n            ::operator delete(data_);\n            data_ = newData;\n            capacity_ = newCapacity;\n        }\n        new (data_ + len_) T(value);\n        ++len_;\n    }\n\n    size_t size() const { return len_; }\n    T& operator[](size_t index) { return data_[index]; }\n    // TODO: Implement move assignment.\n    vector& operator=(vector&& other) noexcept {\n        return *this;\n    }\n};\n\nint main() {\n    vector<int> source;\n    source.push_back(10);\n    source.push_back(20);\n    source.push_back(30);\n\n    vector<int> destination;\n    destination.push_back(100);\n    destination = std::move(source);\n\n    cout << \"Move-assigned vector: \";\n    for (size_t i = 0; i < destination.size(); ++i) cout << destination[i] << \" \";\n    cout << \"\\nSource size after move assignment: \" << source.size() << \"\\n\";\n\n    destination = std::move(destination);\n    cout << \"After self-move size: \" << destination.size() << \"\\n\";\n    return 0;\n}\n",
+    answer: "#include <iostream>\n#include <new>\n#include <utility>\nusing namespace std;\n\ntemplate <typename T>\nclass vector {\n    T* data_;\n    size_t len_;\n    size_t capacity_;\n\npublic:\n    vector() : data_(nullptr), len_(0), capacity_(0) {}\n\n    ~vector() {\n        for (size_t i = 0; i < len_; ++i) data_[i].~T();\n        ::operator delete(data_);\n    }\n\n    void push_back(const T& value) {\n        if (len_ == capacity_) {\n            size_t newCapacity = capacity_ == 0 ? 1 : capacity_ * 2;\n            T* newData = static_cast<T*>(::operator new(sizeof(T) * newCapacity));\n            for (size_t i = 0; i < len_; ++i) {\n                new (newData + i) T(std::move(data_[i]));\n                data_[i].~T();\n            }\n            ::operator delete(data_);\n            data_ = newData;\n            capacity_ = newCapacity;\n        }\n        new (data_ + len_) T(value);\n        ++len_;\n    }\n\n    size_t size() const { return len_; }\n    T& operator[](size_t index) { return data_[index]; }\n    vector& operator=(vector&& other) noexcept {\n        if (this == &other) return *this;\n\n        for (size_t i = 0; i < len_; ++i) data_[i].~T();\n        ::operator delete(data_);\n\n        data_ = other.data_;\n        len_ = other.len_;\n        capacity_ = other.capacity_;\n\n        other.data_ = nullptr;\n        other.len_ = 0;\n        other.capacity_ = 0;\n\n        return *this;\n    }\n};\n\nint main() {\n    vector<int> source;\n    source.push_back(10);\n    source.push_back(20);\n    source.push_back(30);\n\n    vector<int> destination;\n    destination.push_back(100);\n    destination = std::move(source);\n\n    cout << \"Move-assigned vector: \";\n    for (size_t i = 0; i < destination.size(); ++i) cout << destination[i] << \" \";\n    cout << \"\\nSource size after move assignment: \" << source.size() << \"\\n\";\n\n    destination = std::move(destination);\n    cout << \"After self-move size: \" << destination.size() << \"\\n\";\n    return 0;\n}\n",
+    testCases: [{ input: "", expectedOutput: "Move-assigned vector: 10 20 30 \nSource size after move assignment: 0\nAfter self-move size: 3" }],
+  }
 ];
 
 export function getProblem(id: number): Problem | undefined {
