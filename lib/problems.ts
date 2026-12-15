@@ -7,7 +7,9 @@ export type Category =
   | "Concurrency"
   | "Data Structures"
   | "Systems Programming"
-  | "Bitwise Operations";
+  | "Bitwise Operations"
+  | "String"
+  | "Optional";
 
 export interface TestCase {
   input: string;
