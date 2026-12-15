@@ -1936,7 +1936,138 @@ int main() {
       { input: "10 4", expectedOutput: "12" },
     ],
   },
-];
+
+{
+  "id": 26,
+  "title": "Implement a Basic String (Part A: Storage and Append)",
+  "category": "String",
+  "difficulty": "Medium",
+  "tags": [
+    "C++",
+    "String",
+    "Dynamic Memory",
+    "RAII"
+  ],
+  "description": "Implement a small string class that owns a dynamically allocated, null-terminated character array.\n\nImplement:\n1. A constructor that copies a C-style string.\n2. A destructor that releases the buffer.\n3. size() and c_str().\n4. append() to append another C-style string.\n\nDo not use std::string to store the characters. You may use functions from <cstring>.\n\nInput: two lines. Append the second line to the first.\n\nExample\n-------\nInput:\nhello\n world\n\nOutput:\nhello world\n11\n\nHint\n----\nAllocate size + 1 bytes for the null terminator. When appending, allocate a new buffer, copy both strings, then release the old buffer. An empty string still needs one byte containing '\\0'.",
+  "starterCode": "#include <iostream>\n#include <cstring>\nusing namespace std;\n\nclass MyString {\n    char* data_;\n    size_t size_;\n\npublic:\n    MyString(const char* text) {\n        // TODO: allocate memory and copy text, including '\\0'.\n    }\n\n    ~MyString() {\n        // TODO: release the buffer.\n    }\n\n    size_t size() const {\n        // TODO\n    }\n\n    const char* c_str() const {\n        // TODO\n    }\n\n    void append(const char* text) {\n        // TODO: allocate a larger buffer, copy both strings,\n        // release the old buffer, and update size_.\n    }\n};\n\nint main() {\n    string first, second;\n    getline(cin, first);\n    getline(cin, second);\n\n    MyString text(first.c_str());\n    text.append(second.c_str());\n\n    cout << text.c_str() << \"\\n\";\n    cout << text.size() << \"\\n\";\n    return 0;\n}",
+  "answer": "#include <iostream>\n#include <cstring>\nusing namespace std;\n\nclass MyString {\n    char* data_;\n    size_t size_;\n\npublic:\n    MyString(const char* text) {\n        size_ = strlen(text);\n        data_ = new char[size_ + 1];\n        strcpy(data_, text);\n    }\n\n    ~MyString() {\n        delete[] data_;\n    }\n\n    size_t size() const {\n        return size_;\n    }\n\n    const char* c_str() const {\n        return data_;\n    }\n\n    void append(const char* text) {\n        size_t appendedSize = strlen(text);\n        char* newData = new char[size_ + appendedSize + 1];\n\n        strcpy(newData, data_);\n        strcpy(newData + size_, text);\n\n        delete[] data_;\n        data_ = newData;\n        size_ += appendedSize;\n    }\n};\n\nint main() {\n    string first, second;\n    getline(cin, first);\n    getline(cin, second);\n\n    MyString text(first.c_str());\n    text.append(second.c_str());\n\n    cout << text.c_str() << \"\\n\";\n    cout << text.size() << \"\\n\";\n    return 0;\n}",
+  "testCases": [
+    {
+      "input": "hello\n world",
+      "expectedOutput": "hello world\n11"
+    },
+    {
+      "input": "hello\n",
+      "expectedOutput": "hello\n5"
+    },
+    {
+      "input": "\nabc",
+      "expectedOutput": "abc\n3"
+    },
+    {
+      "input": "a\nbc",
+      "expectedOutput": "abc\n3"
+    },
+    {
+      "input": "\n",
+      "expectedOutput": "\n0"
+    }
+  ]
+},
+{
+  "id": 27,
+  "title": "Implement String Copy and Move Semantics",
+  "category": "String",
+  "difficulty": "Medium",
+  "tags": [
+    "C++",
+    "String",
+    "Copy Constructor",
+    "Copy Assignment",
+    "Move Semantics"
+  ],
+  "description": "Extend MyString with correct copy and move operations.\n\nImplement:\n1. A copy constructor that creates an independent buffer.\n2. A copy assignment operator that handles self-assignment.\n3. A move constructor that takes ownership of the buffer.\n4. A move assignment operator that releases its current buffer before taking ownership.\n5. A destructor.\n\nAfter a move, leave the source in a valid empty state: data_ = nullptr and size_ = 0. c_str() should return \"\" for a moved-from object.\n\nInput: one line of text.\n\nThe program prints the copied, copy-assigned, and moved-to strings, followed by the moved-from string.\n\nHint\n----\nCopying allocates a new buffer. Moving transfers the pointer without copying the characters. For copy assignment, allocate the replacement buffer before deleting the current one.",
+  "starterCode": "#include <iostream>\n#include <cstring>\n#include <utility>\nusing namespace std;\n\nclass MyString {\n    char* data_;\n    size_t size_;\n\npublic:\n    MyString(const char* text) {\n        size_ = strlen(text);\n        data_ = new char[size_ + 1];\n        strcpy(data_, text);\n    }\n\n    // TODO: copy constructor\n    // TODO: copy assignment operator\n    // TODO: move constructor\n    // TODO: move assignment operator\n\n    ~MyString() {\n        delete[] data_;\n    }\n\n    const char* c_str() const {\n        return data_ ? data_ : \"\";\n    }\n};\n\nint main() {\n    string input;\n    getline(cin, input);\n\n    MyString original(input.c_str());\n    MyString copied(original);\n    MyString assigned(\"\");\n    assigned = original;\n    MyString moved(std::move(original));\n\n    cout << copied.c_str() << \"\\n\";\n    cout << assigned.c_str() << \"\\n\";\n    cout << moved.c_str() << \"\\n\";\n    cout << original.c_str() << \"\\n\";\n    return 0;\n}",
+  "answer": "#include <iostream>\n#include <cstring>\n#include <utility>\nusing namespace std;\n\nclass MyString {\n    char* data_;\n    size_t size_;\n\npublic:\n    MyString(const char* text) {\n        size_ = strlen(text);\n        data_ = new char[size_ + 1];\n        strcpy(data_, text);\n    }\n\n    MyString(const MyString& other) {\n        size_ = other.size_;\n        data_ = new char[size_ + 1];\n        strcpy(data_, other.c_str());\n    }\n\n    MyString& operator=(const MyString& other) {\n        if (this == &other)\n            return *this;\n\n        char* newData = new char[other.size_ + 1];\n        strcpy(newData, other.c_str());\n\n        delete[] data_;\n        data_ = newData;\n        size_ = other.size_;\n        return *this;\n    }\n\n    MyString(MyString&& other) noexcept\n        : data_(other.data_), size_(other.size_) {\n        other.data_ = nullptr;\n        other.size_ = 0;\n    }\n\n    MyString& operator=(MyString&& other) noexcept {\n        if (this == &other)\n            return *this;\n\n        delete[] data_;\n        data_ = other.data_;\n        size_ = other.size_;\n        other.data_ = nullptr;\n        other.size_ = 0;\n        return *this;\n    }\n\n    ~MyString() {\n        delete[] data_;\n    }\n\n    const char* c_str() const {\n        return data_ ? data_ : \"\";\n    }\n};\n\nint main() {\n    string input;\n    getline(cin, input);\n\n    MyString original(input.c_str());\n    MyString copied(original);\n    MyString assigned(\"\");\n    assigned = original;\n    MyString moved(std::move(original));\n\n    cout << copied.c_str() << \"\\n\";\n    cout << assigned.c_str() << \"\\n\";\n    cout << moved.c_str() << \"\\n\";\n    cout << original.c_str() << \"\\n\";\n    return 0;\n}",
+  "testCases": [
+    {
+      "input": "hello",
+      "expectedOutput": "hello\nhello\nhello\n"
+    },
+    {
+      "input": "low latency",
+      "expectedOutput": "low latency\nlow latency\nlow latency\n"
+    },
+    {
+      "input": "",
+      "expectedOutput": "\n\n\n"
+    }
+  ]
+},
+{
+  "id": 28,
+  "title": "Implement Optional (Part A: Storage and Lifetime)",
+  "category": "Optional",
+  "difficulty": "Medium",
+  "tags": [
+    "C++",
+    "Optional",
+    "Placement New",
+    "Object Lifetime",
+    "RAII"
+  ],
+  "description": "Implement a simplified Optional<T> that can either contain a T object or be empty.\n\nDo not use std::optional. Store the value in raw, correctly aligned storage and construct it only when present.\n\nImplement:\n1. A default constructor that creates an empty optional.\n2. A constructor that constructs T from a supplied value.\n3. has_value() and value().\n4. reset() to destroy the stored object and make the optional empty.\n5. A destructor that destroys the object if present.\n\nFor this exercise, main uses Optional<int>, but your class must be a template.\n\nInput: an integer, or the word NONE.\n\nOutput: YES or NO depending on whether a value is present. If present, print it on the next line.\n\nHint\n----\nUse alignas(T) unsigned char storage_[sizeof(T)] to reserve correctly aligned memory. Use placement new to construct T there. A bool flag tracks whether a T object is alive. Only call the destructor when that flag is true.",
+  "starterCode": "#include <iostream>\n#include <new>\n#include <string>\nusing namespace std;\n\ntemplate <typename T>\nclass Optional {\n    alignas(T) unsigned char storage_[sizeof(T)];\n    bool engaged_;\n\n    T* getPointer() {\n        // TODO: return a pointer to the object in storage_.\n    }\n\npublic:\n    Optional() {\n        // TODO: initialize as empty.\n    }\n\n    Optional(const T& value) {\n        // TODO: construct T in storage_ and mark it present.\n    }\n\n    bool has_value() const {\n        // TODO\n    }\n\n    T& value() {\n        // The caller guarantees a value exists.\n        // TODO\n    }\n\n    void reset() {\n        // TODO: destroy the object if present, then mark empty.\n    }\n\n    ~Optional() {\n        // TODO: destroy the object if present.\n    }\n};\n\nint main() {\n    string input;\n    cin >> input;\n\n    if (input == \"NONE\") {\n        Optional<int> value;\n        cout << (value.has_value() ? \"YES\" : \"NO\") << \"\\n\";\n    } else {\n        Optional<int> value(stoi(input));\n        cout << (value.has_value() ? \"YES\" : \"NO\") << \"\\n\";\n        if (value.has_value())\n            cout << value.value() << \"\\n\";\n    }\n    return 0;\n}",
+  "answer": "#include <iostream>\n#include <new>\n#include <string>\nusing namespace std;\n\ntemplate <typename T>\nclass Optional {\n    alignas(T) unsigned char storage_[sizeof(T)];\n    bool engaged_;\n\n    T* getPointer() {\n        return std::launder(reinterpret_cast<T*>(storage_));\n    }\n\npublic:\n    Optional() : engaged_(false) {}\n\n    Optional(const T& value) : engaged_(false) {\n        new (storage_) T(value);\n        engaged_ = true;\n    }\n\n    bool has_value() const {\n        return engaged_;\n    }\n\n    T& value() {\n        return *getPointer();\n    }\n\n    void reset() {\n        if (engaged_) {\n            getPointer()->~T();\n            engaged_ = false;\n        }\n    }\n\n    ~Optional() {\n        reset();\n    }\n};\n\nint main() {\n    string input;\n    cin >> input;\n\n    if (input == \"NONE\") {\n        Optional<int> value;\n        cout << (value.has_value() ? \"YES\" : \"NO\") << \"\\n\";\n    } else {\n        Optional<int> value(stoi(input));\n        cout << (value.has_value() ? \"YES\" : \"NO\") << \"\\n\";\n        if (value.has_value())\n            cout << value.value() << \"\\n\";\n    }\n    return 0;\n}",
+  "testCases": [
+    {
+      "input": "42",
+      "expectedOutput": "YES\n42"
+    },
+    {
+      "input": "-7",
+      "expectedOutput": "YES\n-7"
+    },
+    {
+      "input": "0",
+      "expectedOutput": "YES\n0"
+    },
+    {
+      "input": "NONE",
+      "expectedOutput": "NO"
+    }
+  ]
+},
+{
+  "id": 29,
+  "title": "Implement Optional (Part B: Copy, Move, and Emplace)",
+  "category": "Optional",
+  "difficulty": "Hard",
+  "tags": [
+    "C++",
+    "Optional",
+    "Copy Semantics",
+    "Move Semantics",
+    "Placement New"
+  ],
+  "description": "Extend Optional<T> with copy and move semantics, emplace(), and value_or().\n\nImplement:\n1. A copy constructor and move constructor.\n2. Copy and move assignment operators, handling self-assignment and empty values.\n3. emplace(args...) to destroy the current value and construct a new T in place.\n4. value_or(fallback) to return the stored value or the fallback.\n\nDo not use std::optional. Continue using aligned raw storage and placement new.\n\nFor this exercise, main uses Optional<int>.\n\nInput: two integers, initial value and replacement value.\n\nThe program copy-constructs an optional, copy-assigns another, move-assigns a third, then emplaces the replacement into it. Print the three values and whether the moved-from optional is empty.\n\nHint\n----\nAssignment has four cases: both engaged (assign T), source only engaged (construct T here), destination only engaged (reset), or both empty (do nothing). For emplace(), reset first, placement-new the new value, and set engaged_ only after construction succeeds.",
+  "starterCode": "#include <iostream>\n#include <new>\n#include <utility>\n#include <type_traits>\nusing namespace std;\n\ntemplate <typename T>\nclass Optional {\n    alignas(T) unsigned char storage_[sizeof(T)];\n    bool engaged_;\n\n    T* getPointer() {\n        // TODO: return a pointer to the stored object.\n    }\n\npublic:\n    Optional() : engaged_(false) {}\n\n    Optional(const T& value) {\n        // TODO\n    }\n\n    // TODO: copy constructor\n    // TODO: move constructor\n    // TODO: copy assignment\n    // TODO: move assignment\n\n    template <typename... Args>\n    T& emplace(Args&&... args) {\n        // TODO: destroy old value, construct new value in place,\n        // and return a reference to it.\n    }\n\n    T value_or(T fallback) const {\n        // TODO\n    }\n\n    bool has_value() const {\n        return engaged_;\n    }\n\n    T& value() {\n        return *getPointer();\n    }\n\n    void reset() {\n        // TODO\n    }\n\n    ~Optional() {\n        reset();\n    }\n};\n\nint main() {\n    int initial, replacement;\n    cin >> initial >> replacement;\n\n    Optional<int> first(initial);\n    Optional<int> copied(first);\n\n    Optional<int> assigned;\n    assigned = first;\n\n    Optional<int> moved;\n    moved = std::move(first);\n    moved.emplace(replacement);\n\n    cout << copied.value_or(-1) << \"\\n\";\n    cout << assigned.value_or(-1) << \"\\n\";\n    cout << moved.value_or(-1) << \"\\n\";\n    cout << (first.has_value() ? \"YES\" : \"NO\") << \"\\n\";\n    return 0;\n}",
+  "answer": "#include <iostream>\n#include <new>\n#include <utility>\n#include <type_traits>\nusing namespace std;\n\ntemplate <typename T>\nclass Optional {\n    alignas(T) unsigned char storage_[sizeof(T)];\n    bool engaged_;\n\n    T* getPointer() {\n        return std::launder(reinterpret_cast<T*>(storage_));\n    }\n\n    const T* getPointer() const {\n        return std::launder(reinterpret_cast<const T*>(storage_));\n    }\n\npublic:\n    Optional() : engaged_(false) {}\n\n    Optional(const T& value) : engaged_(false) {\n        new (storage_) T(value);\n        engaged_ = true;\n    }\n\n    Optional(const Optional& other) : engaged_(false) {\n        if (other.engaged_) {\n            new (storage_) T(other.value());\n            engaged_ = true;\n        }\n    }\n\n    Optional(Optional&& other) noexcept(is_nothrow_move_constructible<T>::value)\n        : engaged_(false) {\n        if (other.engaged_) {\n            new (storage_) T(std::move(other.value()));\n            engaged_ = true;\n            other.reset();\n        }\n    }\n\n    Optional& operator=(const Optional& other) {\n        if (this == &other)\n            return *this;\n\n        if (engaged_ && other.engaged_) {\n            value() = other.value();\n        } else if (other.engaged_) {\n            new (storage_) T(other.value());\n            engaged_ = true;\n        } else {\n            reset();\n        }\n        return *this;\n    }\n\n    Optional& operator=(Optional&& other) noexcept(\n        is_nothrow_move_constructible<T>::value &&\n        is_nothrow_move_assignable<T>::value) {\n        if (this == &other)\n            return *this;\n\n        if (engaged_ && other.engaged_) {\n            value() = std::move(other.value());\n            other.reset();\n        } else if (other.engaged_) {\n            new (storage_) T(std::move(other.value()));\n            engaged_ = true;\n            other.reset();\n        } else {\n            reset();\n        }\n        return *this;\n    }\n\n    template <typename... Args>\n    T& emplace(Args&&... args) {\n        reset();\n        new (storage_) T(std::forward<Args>(args)...);\n        engaged_ = true;\n        return value();\n    }\n\n    T value_or(T fallback) const {\n        return engaged_ ? *getPointer() : fallback;\n    }\n\n    bool has_value() const {\n        return engaged_;\n    }\n\n    T& value() {\n        return *getPointer();\n    }\n\n    void reset() {\n        if (engaged_) {\n            getPointer()->~T();\n            engaged_ = false;\n        }\n    }\n\n    ~Optional() {\n        reset();\n    }\n};\n\nint main() {\n    int initial, replacement;\n    cin >> initial >> replacement;\n\n    Optional<int> first(initial);\n    Optional<int> copied(first);\n\n    Optional<int> assigned;\n    assigned = first;\n\n    Optional<int> moved;\n    moved = std::move(first);\n    moved.emplace(replacement);\n\n    cout << copied.value_or(-1) << \"\\n\";\n    cout << assigned.value_or(-1) << \"\\n\";\n    cout << moved.value_or(-1) << \"\\n\";\n    cout << (first.has_value() ? \"YES\" : \"NO\") << \"\\n\";\n    return 0;\n}",
+  "testCases": [
+    {
+      "input": "10 20",
+      "expectedOutput": "10\n10\n20\nNO"
+    },
+    {
+      "input": "-5 0",
+      "expectedOutput": "-5\n-5\n0\nNO"
+    },
+    {
+      "input": "0 99",
+      "expectedOutput": "0\n0\n99\nNO"
+    }
+  ]
+}];
 
 export function getProblem(id: number): Problem | undefined {
   return questions.find((q) => q.id === id);
