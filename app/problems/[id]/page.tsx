@@ -81,6 +81,8 @@ export default function ProblemPage() {
   const [mobileTab, setMobileTab] = useState<"description" | "editor">("description");
   const [editorFontSize, setEditorFontSize] = useState(14);
   const [answerFontSize, setAnswerFontSize] = useState(14);
+  const [editorCopied, setEditorCopied] = useState(false);
+  const [answerCopied, setAnswerCopied] = useState(false);
 
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
   const answerContainerRef = useRef<HTMLDivElement | null>(null);
@@ -260,6 +262,26 @@ export default function ProblemPage() {
     },
     [panelHeight],
   );
+
+  async function copyEditorCode() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setEditorCopied(true);
+      window.setTimeout(() => setEditorCopied(false), 1500);
+    } catch {
+      setEditorCopied(false);
+    }
+  }
+
+  async function copyAnswerCode() {
+    try {
+      await navigator.clipboard.writeText(problem?.answer ?? "");
+      setAnswerCopied(true);
+      window.setTimeout(() => setAnswerCopied(false), 1500);
+    } catch {
+      setAnswerCopied(false);
+    }
+  }
 
   async function runCode() {
     if (!problem) return;
@@ -559,6 +581,14 @@ export default function ProblemPage() {
             <div className="ml-auto flex items-center gap-1">
               <button
                 type="button"
+                onClick={copyEditorCode}
+                aria-label="Copy editor code"
+                className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10"
+              >
+                {editorCopied ? "Copied!" : "Copy"}
+              </button>
+              <button
+                type="button"
                 onClick={() => setEditorFontSize((size) => Math.max(8, size - 1))}
                 disabled={editorFontSize <= 8}
                 aria-label="Zoom out editor text"
@@ -600,6 +630,9 @@ export default function ProblemPage() {
                 padding: { top: 16 },
                 scrollBeyondLastLine: false,
                 automaticLayout: true,
+                contextmenu: true,
+                selectionClipboard: true,
+                copyWithSyntaxHighlighting: false,
               }}
             />
           </div>
@@ -706,6 +739,14 @@ export default function ProblemPage() {
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
+                  onClick={copyAnswerCode}
+                  aria-label="Copy solution code"
+                  className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10"
+                >
+                  {answerCopied ? "Copied!" : "Copy"}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setAnswerFontSize((size) => Math.max(8, size - 1))}
                   disabled={answerFontSize <= 8}
                   aria-label="Zoom out answer text"
@@ -756,8 +797,8 @@ export default function ProblemPage() {
               {/* Native scrolling is more reliable than Monaco's touch handling on phones. */}
               <div className="h-full overflow-auto overscroll-contain touch-pan-x touch-pan-y md:hidden">
                 <pre
-                  className="min-w-max p-4 font-mono leading-relaxed text-slate-200 whitespace-pre"
-                  style={{ fontSize: answerFontSize }}
+                  className="min-w-max select-text p-4 font-mono leading-relaxed text-slate-200 whitespace-pre"
+                  style={{ fontSize: answerFontSize, userSelect: "text", WebkitUserSelect: "text" }}
                 >
                   <code>{problem.answer}</code>
                 </pre>
@@ -782,7 +823,9 @@ export default function ProblemPage() {
                   folding: true,
                   renderLineHighlight: "none",
                   cursorBlinking: "solid",
-                  contextmenu: false,
+                  contextmenu: true,
+                  selectionClipboard: true,
+                  copyWithSyntaxHighlighting: false,
                 }}
               />
               </div>
