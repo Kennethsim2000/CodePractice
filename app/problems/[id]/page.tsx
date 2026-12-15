@@ -2,11 +2,11 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import dynamic from "next/dynamic";
+import CodeMirror from "@uiw/react-codemirror";
+import { cpp } from "@codemirror/lang-cpp";
 import Link from "next/link";
 import { getProblem } from "../../../lib/problems";
 
-const Editor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
 
 const difficultyConfig: Record<
   string,
@@ -82,7 +82,6 @@ export default function ProblemPage() {
   const [editorFontSize, setEditorFontSize] = useState(14);
   const [answerFontSize, setAnswerFontSize] = useState(14);
   const [editorCopied, setEditorCopied] = useState(false);
-  const [showSelectableEditor, setShowSelectableEditor] = useState(false);
   const [answerCopied, setAnswerCopied] = useState(false);
 
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
@@ -582,14 +581,6 @@ export default function ProblemPage() {
             <div className="ml-auto flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => setShowSelectableEditor((visible) => !visible)}
-                aria-label={showSelectableEditor ? "Return to code editor" : "Select editor code"}
-                className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10"
-              >
-                {showSelectableEditor ? "Editor" : "Select"}
-              </button>
-              <button
-                type="button"
                 onClick={copyEditorCode}
                 aria-label="Copy editor code"
                 className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10"
@@ -626,37 +617,21 @@ export default function ProblemPage() {
             className="flex-1 min-h-0"
             style={{ touchAction: "pan-x pan-y" }}
           >
-            {showSelectableEditor ? (
-              <textarea
-                aria-label="Selectable C++ code editor"
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                spellCheck={false}
-                autoCapitalize="off"
-                autoCorrect="off"
-                className="h-full w-full resize-none overflow-auto bg-[#1e1e1e] p-4 font-mono leading-relaxed text-slate-200 outline-none select-text whitespace-pre"
-                style={{ fontSize: editorFontSize, tabSize: 4, userSelect: "text", WebkitUserSelect: "text" }}
-              />
-            ) : (
-              <Editor
-                height="100%"
-                defaultLanguage="cpp"
-                theme="vs-dark"
-                value={code}
-                onChange={(value) => setCode(value ?? "")}
-                options={{
-                  fontSize: editorFontSize,
-                  fontFamily: "var(--font-geist-mono), monospace",
-                  minimap: { enabled: false },
-                  padding: { top: 16 },
-                  scrollBeyondLastLine: false,
-                  automaticLayout: true,
-                  contextmenu: true,
-                  selectionClipboard: true,
-                  copyWithSyntaxHighlighting: false,
-                }}
-              />
-            )}
+            <CodeMirror
+              value={code}
+              height="100%"
+              extensions={[cpp()]}
+              theme="dark"
+              onChange={(value) => setCode(value)}
+              basicSetup={{
+                lineNumbers: true,
+                foldGutter: false,
+                highlightActiveLine: true,
+                autocompletion: false,
+              }}
+              style={{ height: "100%", fontSize: `${editorFontSize}px` }}
+              className="h-full overflow-auto"
+            />
           </div>
 
           {/* Draggable output panel */}
