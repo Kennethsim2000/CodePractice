@@ -2441,7 +2441,7 @@ Implement:
 
 Use placement new for construction and explicitly destroy any existing object when replacing or resetting it.
 
-The test uses std::string so you can observe that a moved-from optional remains engaged while its string value becomes empty.`,
+The test uses int so the moved value is deterministic. The important detail is that the source Optional remains engaged after the move.`,
     starterCode: `#include <iostream>
 #include <new>
 #include <string>
@@ -2499,26 +2499,26 @@ public:
 };
 
 int main() {
-    string text;
-    cin >> text;
+    int number;
+    cin >> number;
 
-    Optional<string> original;
-    original.emplace(text);
+    Optional<int> original;
+    original.emplace(number);
 
-    Optional<string> copied(original);
-    Optional<string> copyAssigned;
+    Optional<int> copied(original);
+    Optional<int> copyAssigned;
     copyAssigned = original;
 
-    Optional<string> moved(std::move(original));
+    Optional<int> moved(std::move(original));
 
-    Optional<string> moveAssigned;
+    Optional<int> moveAssigned;
     moveAssigned = std::move(copyAssigned);
 
     cout << copied.value() << "\n";
-    cout << moved.has_value() << " " << moved.value().size() << "\n";
+    cout << moved.has_value() << " " << moved.value() << "\n";
     cout << moveAssigned.value() << "\n";
-    cout << original.has_value() << " " << original.value().size() << "\n";
-    cout << copyAssigned.has_value() << " " << copyAssigned.value().size() << "\n";
+    cout << original.has_value() << " " << original.value() << "\n";
+    cout << copyAssigned.has_value() << " " << copyAssigned.value() << "\n";
     return 0;
 }
 `,
@@ -2533,7 +2533,7 @@ class Optional {
     alignas(T) unsigned char storage_[sizeof(T)];
     bool engaged_ = false;
 
-    T* ptr() { return reinterpret_cast<T*>(storage_); }
+    T* ptr() { return std::launder(reinterpret_cast<T*>(storage_)); }
 
 public:
     Optional() = default;
@@ -2577,12 +2577,12 @@ public:
         return *this;
     }
 
-    Optional(Optional&& other) noexcept {
+    Optional(Optional&& other)  {
         if (other.engaged_)
             emplace(std::move(*other.ptr()));
     }
 
-    Optional& operator=(Optional&& other) noexcept {
+    Optional& operator=(Optional&& other)  {
         if (this == &other)
             return *this;
 
@@ -2596,32 +2596,32 @@ public:
 };
 
 int main() {
-    string text;
-    cin >> text;
+    int number;
+    cin >> number;
 
-    Optional<string> original;
-    original.emplace(text);
+    Optional<int> original;
+    original.emplace(number);
 
-    Optional<string> copied(original);
-    Optional<string> copyAssigned;
+    Optional<int> copied(original);
+    Optional<int> copyAssigned;
     copyAssigned = original;
 
-    Optional<string> moved(std::move(original));
+    Optional<int> moved(std::move(original));
 
-    Optional<string> moveAssigned;
+    Optional<int> moveAssigned;
     moveAssigned = std::move(copyAssigned);
 
     cout << copied.value() << "\n";
-    cout << moved.has_value() << " " << moved.value().size() << "\n";
+    cout << moved.has_value() << " " << moved.value() << "\n";
     cout << moveAssigned.value() << "\n";
-    cout << original.has_value() << " " << original.value().size() << "\n";
-    cout << copyAssigned.has_value() << " " << copyAssigned.value().size() << "\n";
+    cout << original.has_value() << " " << original.value() << "\n";
+    cout << copyAssigned.has_value() << " " << copyAssigned.value() << "\n";
     return 0;
 }
 `,
     testCases: [
-      { input: "hello", expectedOutput: "hello\n1 0\nhello\n1 0\n1 0" },
-      { input: "latency", expectedOutput: "latency\n1 0\nlatency\n1 0\n1 0" },
+      { input: "42", expectedOutput: "42\n1 42\n42\n1 42\n1 42" },
+      { input: "-7", expectedOutput: "-7\n1 -7\n-7\n1 -7\n1 -7" },
     ],
   },
 ];
