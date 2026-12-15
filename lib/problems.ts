@@ -7,7 +7,9 @@ export type Category =
   | "Concurrency"
   | "Data Structures"
   | "Systems Programming"
-  | "Bitwise Operations";
+  | "Bitwise Operations"
+  | "Strings"
+  | "Optional";
 
 export interface TestCase {
   input: string;
@@ -1932,6 +1934,693 @@ int main() {
       { input: "17 8", expectedOutput: "24" },
       { input: "20 8", expectedOutput: "24" },
       { input: "10 4", expectedOutput: "12" },
+    ],
+  },
+  {
+    id: 26,
+    title: "Implement a Basic String",
+    category: "Strings",
+    difficulty: "Medium",
+    tags: ["C++", "String", "Dynamic Memory", "RAII"],
+    description: `Implement a small string class that owns a null-terminated character buffer.
+
+Your class must support:
+1. Constructing an empty string.
+2. Constructing from a const char*.
+3. Destroying the owned buffer.
+4. size() returning the number of characters, excluding the null terminator.
+5. c_str() returning the null-terminated character buffer.
+
+Allocate size + 1 characters and always store the null terminator at data_[size_].
+An empty string must still have a valid c_str() pointing to "\\0".
+
+Input is one line of text. Print its length and then the stored string.
+
+You do not need to implement copy or move operations in this question.`,
+    starterCode: `#include <iostream>
+#include <cstring>
+using namespace std;
+
+class String {
+    char* data_;
+    size_t size_;
+
+public:
+    String() {
+        // TODO: create an empty null-terminated string.
+    }
+
+    String(const char* text) {
+        // TODO:
+        // 1. Calculate the input length.
+        // 2. Allocate length + 1 characters.
+        // 3. Copy the characters, including the null terminator.
+    }
+
+    ~String() {
+        // TODO: release the owned character buffer.
+    }
+
+    size_t size() const {
+        // TODO
+    }
+
+    const char* c_str() const {
+        // TODO
+    }
+};
+
+int main() {
+    string input;
+    getline(cin, input);
+
+    String value(input.c_str());
+
+    cout << value.size() << "\\n";
+    cout << value.c_str() << "\\n";
+    return 0;
+}
+`,
+    answer: `#include <iostream>
+#include <cstring>
+using namespace std;
+
+class String {
+    char* data_;
+    size_t size_;
+
+public:
+    String()
+        : data_(new char[1]{'\\0'}), size_(0) {}
+
+    String(const char* text)
+        : size_(strlen(text)) {
+        data_ = new char[size_ + 1];
+        memcpy(data_, text, size_ + 1);
+    }
+
+    ~String() {
+        delete[] data_;
+    }
+
+    size_t size() const {
+        return size_;
+    }
+
+    const char* c_str() const {
+        return data_;
+    }
+};
+
+int main() {
+    string input;
+    getline(cin, input);
+
+    String value(input.c_str());
+
+    cout << value.size() << "\\n";
+    cout << value.c_str() << "\\n";
+    return 0;
+}
+`,
+    testCases: [
+      { input: "hello", expectedOutput: "5\\nhello" },
+      { input: "low latency", expectedOutput: "11\\nlow latency" },
+      { input: "a", expectedOutput: "1\\na" },
+      { input: "", expectedOutput: "0\\n" },
+    ],
+  },
+  {
+    id: 27,
+    title: "Implement String Copy and Move Semantics",
+    category: "Strings",
+    difficulty: "Hard",
+    tags: ["C++", "String", "Copy Constructor", "Copy Assignment", "Move Semantics"],
+    description: `Extend the String class with correct copy and move operations.
+
+Implement:
+1. Copy constructor: allocate a separate buffer and copy the characters.
+2. Copy assignment: handle self-assignment and replace the current contents safely.
+3. Move constructor: take ownership of the source buffer without copying.
+4. Move assignment: release the current buffer, take ownership, and handle self-move assignment.
+
+After a move, leave the source in a valid empty state:
+- data_ should be nullptr.
+- size_ should be 0.
+- c_str() should return an empty string when data_ is nullptr.
+
+The test program creates copies and moves strings, then prints their contents and sizes.`,
+    starterCode: `#include <iostream>
+#include <cstring>
+#include <utility>
+using namespace std;
+
+class String {
+    char* data_;
+    size_t size_;
+
+public:
+    String(const char* text)
+        : size_(strlen(text)) {
+        data_ = new char[size_ + 1];
+        memcpy(data_, text, size_ + 1);
+    }
+
+    String()
+        : data_(nullptr), size_(0) {}
+
+    ~String() {
+        delete[] data_;
+    }
+
+    String(const String& other) {
+        // TODO: deep copy the character buffer.
+    }
+
+    String& operator=(const String& other) {
+        // TODO: handle self-assignment and copy the buffer.
+    }
+
+    String(String&& other) noexcept {
+        // TODO: take ownership and leave other empty.
+    }
+
+    String& operator=(String&& other) noexcept {
+        // TODO: release current storage, take ownership,
+        // and handle self-move assignment.
+    }
+
+    size_t size() const {
+        return size_;
+    }
+
+    const char* c_str() const {
+        return data_ ? data_ : "";
+    }
+};
+
+int main() {
+    string input;
+    getline(cin, input);
+
+    String original(input.c_str());
+    String copied(original);
+
+    String copyAssigned;
+    copyAssigned = original;
+
+    String moved(std::move(original));
+
+    String moveAssigned;
+    moveAssigned = std::move(copyAssigned);
+
+    cout << copied.c_str() << " " << copied.size() << "\\n";
+    cout << moved.c_str() << " " << moved.size() << "\\n";
+    cout << moveAssigned.c_str() << " " << moveAssigned.size() << "\\n";
+    cout << original.size() << " " << copyAssigned.size() << "\\n";
+    return 0;
+}
+`,
+    answer: `#include <iostream>
+#include <cstring>
+#include <utility>
+using namespace std;
+
+class String {
+    char* data_;
+    size_t size_;
+
+public:
+    String(const char* text)
+        : size_(strlen(text)) {
+        data_ = new char[size_ + 1];
+        memcpy(data_, text, size_ + 1);
+    }
+
+    String()
+        : data_(nullptr), size_(0) {}
+
+    ~String() {
+        delete[] data_;
+    }
+
+    String(const String& other)
+        : size_(other.size_) {
+        if (size_ == 0) {
+            data_ = nullptr;
+            return;
+        }
+
+        data_ = new char[size_ + 1];
+        memcpy(data_, other.data_, size_ + 1);
+    }
+
+    String& operator=(const String& other) {
+        if (this == &other)
+            return *this;
+
+        char* newData = nullptr;
+        if (other.size_ > 0) {
+            newData = new char[other.size_ + 1];
+            memcpy(newData, other.data_, other.size_ + 1);
+        }
+
+        delete[] data_;
+        data_ = newData;
+        size_ = other.size_;
+        return *this;
+    }
+
+    String(String&& other) noexcept
+        : data_(other.data_), size_(other.size_) {
+        other.data_ = nullptr;
+        other.size_ = 0;
+    }
+
+    String& operator=(String&& other) noexcept {
+        if (this == &other)
+            return *this;
+
+        delete[] data_;
+        data_ = other.data_;
+        size_ = other.size_;
+
+        other.data_ = nullptr;
+        other.size_ = 0;
+        return *this;
+    }
+
+    size_t size() const {
+        return size_;
+    }
+
+    const char* c_str() const {
+        return data_ ? data_ : "";
+    }
+};
+
+int main() {
+    string input;
+    getline(cin, input);
+
+    String original(input.c_str());
+    String copied(original);
+
+    String copyAssigned;
+    copyAssigned = original;
+
+    String moved(std::move(original));
+
+    String moveAssigned;
+    moveAssigned = std::move(copyAssigned);
+
+    cout << copied.c_str() << " " << copied.size() << "\\n";
+    cout << moved.c_str() << " " << moved.size() << "\\n";
+    cout << moveAssigned.c_str() << " " << moveAssigned.size() << "\\n";
+    cout << original.size() << " " << copyAssigned.size() << "\\n";
+    return 0;
+}
+`,
+    testCases: [
+      { input: "hello", expectedOutput: "hello 5\\nhello 5\\nhello 5\\n0 0" },
+      { input: "low latency", expectedOutput: "low latency 11\\nlow latency 11\\nlow latency 11\\n0 0" },
+      { input: "x", expectedOutput: "x 1\\nx 1\\nx 1\\n0 0" },
+    ],
+  },
+  {
+    id: 28,
+    title: "Implement a Basic Optional",
+    category: "Optional",
+    difficulty: "Medium",
+    tags: ["C++", "std::optional", "Placement New", "Object Lifetime", "RAII"],
+    description: `Implement a simplified Optional<T> that can either contain a live T object or be empty.
+
+Store the object in manually managed, correctly aligned storage. Do not allocate with new T or keep a T member that is always constructed.
+
+Implement:
+1. A default constructor that starts empty.
+2. has_value() to report whether a T object exists.
+3. value() to return the contained object, throwing std::runtime_error if empty.
+4. reset() to destroy the contained object and become empty.
+5. emplace(value) to construct a T in the storage, replacing any existing value.
+6. A destructor that destroys the value only when engaged.
+
+Use placement new to construct T and explicitly call its destructor.
+Set the engaged flag only after construction succeeds.
+
+Commands:
+SET x, EMPLACE x, RESET, HAS, VALUE
+
+VALUE prints the contained integer, or NONE when empty.`,
+    starterCode: `#include <iostream>
+#include <new>
+#include <stdexcept>
+using namespace std;
+
+template <typename T>
+class Optional {
+    alignas(T) unsigned char storage_[sizeof(T)];
+    bool engaged_ = false;
+
+    T* ptr() {
+        // TODO: reinterpret storage_ as a T pointer.
+    }
+
+public:
+    Optional() = default;
+
+    ~Optional() {
+        // TODO: destroy the object only if one is stored.
+    }
+
+    bool has_value() const {
+        // TODO
+    }
+
+    T& value() {
+        // TODO: throw runtime_error if empty.
+    }
+
+    void reset() {
+        // TODO: destroy the object and mark the optional empty.
+    }
+
+    template <typename... Args>
+    T& emplace(Args&&... args) {
+        // TODO:
+        // 1. Destroy the old value if present.
+        // 2. Construct T in storage_ using placement new.
+        // 3. Mark the optional engaged only after construction succeeds.
+    }
+};
+
+int main() {
+    Optional<int> value;
+    int q;
+    cin >> q;
+
+    while (q--) {
+        string command;
+        cin >> command;
+
+        if (command == "SET" || command == "EMPLACE") {
+            int x;
+            cin >> x;
+            value.emplace(x);
+        } else if (command == "RESET") {
+            value.reset();
+        } else if (command == "HAS") {
+            cout << (value.has_value() ? "YES" : "NO") << "\\n";
+        } else if (command == "VALUE") {
+            if (value.has_value())
+                cout << value.value() << "\\n";
+            else
+                cout << "NONE\\n";
+        }
+    }
+    return 0;
+}
+`,
+    answer: `#include <iostream>
+#include <new>
+#include <stdexcept>
+#include <string>
+#include <utility>
+using namespace std;
+
+template <typename T>
+class Optional {
+    alignas(T) unsigned char storage_[sizeof(T)];
+    bool engaged_ = false;
+
+    T* ptr() {
+        return reinterpret_cast<T*>(storage_);
+    }
+
+public:
+    Optional() = default;
+
+    ~Optional() {
+        reset();
+    }
+
+    bool has_value() const {
+        return engaged_;
+    }
+
+    T& value() {
+        if (!engaged_)
+            throw runtime_error("Optional is empty");
+        return *ptr();
+    }
+
+    void reset() {
+        if (engaged_) {
+            ptr()->~T();
+            engaged_ = false;
+        }
+    }
+
+    template <typename... Args>
+    T& emplace(Args&&... args) {
+        reset();
+        T* result = new (storage_) T(std::forward<Args>(args)...);
+        engaged_ = true;
+        return *result;
+    }
+};
+
+int main() {
+    Optional<int> value;
+    int q;
+    cin >> q;
+
+    while (q--) {
+        string command;
+        cin >> command;
+
+        if (command == "SET" || command == "EMPLACE") {
+            int x;
+            cin >> x;
+            value.emplace(x);
+        } else if (command == "RESET") {
+            value.reset();
+        } else if (command == "HAS") {
+            cout << (value.has_value() ? "YES" : "NO") << "\\n";
+        } else if (command == "VALUE") {
+            if (value.has_value())
+                cout << value.value() << "\\n";
+            else
+                cout << "NONE\\n";
+        }
+    }
+    return 0;
+}
+`,
+    testCases: [
+      { input: "5\\nHAS\\nVALUE\\nSET 42\\nHAS\\nVALUE", expectedOutput: "NO\\nNONE\\nYES\\n42" },
+      { input: "7\\nSET 10\\nVALUE\\nEMPLACE 20\\nVALUE\\nRESET\\nHAS\\nVALUE", expectedOutput: "10\\n20\\nNO\\nNONE" },
+      { input: "4\\nSET -5\\nRESET\\nSET 0\\nVALUE", expectedOutput: "0" },
+    ],
+  },
+  {
+    id: 29,
+    title: "Implement Optional Copy and Move Semantics",
+    category: "Optional",
+    difficulty: "Hard",
+    tags: ["C++", "std::optional", "Copy Constructor", "Move Constructor", "Object Lifetime"],
+    description: `Extend Optional<T> with copy and move constructors and assignment operators.
+
+Implement:
+1. Copy constructor: copy-construct a value only if the source is engaged.
+2. Copy assignment: handle self-assignment and correctly handle both engaged and empty states.
+3. Move constructor: move-construct the contained value if the source is engaged.
+4. Move assignment: handle self-move and both engaged and empty states.
+5. Keep the source optional engaged after moving, just like std::optional. Its contained T is moved-from, but the optional still has a value.
+
+Use placement new for construction and explicitly destroy any existing object when replacing or resetting it.
+
+The test uses std::string so you can observe that a moved-from optional remains engaged while its string value becomes empty.`,
+    starterCode: `#include <iostream>
+#include <new>
+#include <string>
+#include <utility>
+using namespace std;
+
+template <typename T>
+class Optional {
+    alignas(T) unsigned char storage_[sizeof(T)];
+    bool engaged_ = false;
+
+    T* ptr() { return reinterpret_cast<T*>(storage_); }
+
+public:
+    Optional() = default;
+
+    ~Optional() {
+        reset();
+    }
+
+    void reset() {
+        if (engaged_) {
+            ptr()->~T();
+            engaged_ = false;
+        }
+    }
+
+    template <typename... Args>
+    T& emplace(Args&&... args) {
+        reset();
+        T* result = new (storage_) T(std::forward<Args>(args)...);
+        engaged_ = true;
+        return *result;
+    }
+
+    bool has_value() const { return engaged_; }
+    T& value() { return *ptr(); }
+
+    Optional(const Optional& other) {
+        // TODO: copy-construct only when other is engaged.
+    }
+
+    Optional& operator=(const Optional& other) {
+        // TODO: handle self-assignment and both engagement states.
+    }
+
+    Optional(Optional&& other) noexcept {
+        // TODO: move-construct if other is engaged.
+        // Do not reset other: std::optional stays engaged after a move.
+    }
+
+    Optional& operator=(Optional&& other) noexcept {
+        // TODO: handle self-move and both engagement states.
+    }
+};
+
+int main() {
+    string text;
+    cin >> text;
+
+    Optional<string> original;
+    original.emplace(text);
+
+    Optional<string> copied(original);
+    Optional<string> copyAssigned;
+    copyAssigned = original;
+
+    Optional<string> moved(std::move(original));
+
+    Optional<string> moveAssigned;
+    moveAssigned = std::move(copyAssigned);
+
+    cout << copied.value() << "\\n";
+    cout << moved.has_value() << " " << moved.value().size() << "\\n";
+    cout << moveAssigned.value() << "\\n";
+    cout << original.has_value() << " " << original.value().size() << "\\n";
+    cout << copyAssigned.has_value() << " " << copyAssigned.value().size() << "\\n";
+    return 0;
+}
+`,
+    answer: `#include <iostream>
+#include <new>
+#include <string>
+#include <utility>
+using namespace std;
+
+template <typename T>
+class Optional {
+    alignas(T) unsigned char storage_[sizeof(T)];
+    bool engaged_ = false;
+
+    T* ptr() { return reinterpret_cast<T*>(storage_); }
+
+public:
+    Optional() = default;
+
+    ~Optional() {
+        reset();
+    }
+
+    void reset() {
+        if (engaged_) {
+            ptr()->~T();
+            engaged_ = false;
+        }
+    }
+
+    template <typename... Args>
+    T& emplace(Args&&... args) {
+        reset();
+        T* result = new (storage_) T(std::forward<Args>(args)...);
+        engaged_ = true;
+        return *result;
+    }
+
+    bool has_value() const { return engaged_; }
+    T& value() { return *ptr(); }
+
+    Optional(const Optional& other) {
+        if (other.engaged_)
+            emplace(*other.ptr());
+    }
+
+    Optional& operator=(const Optional& other) {
+        if (this == &other)
+            return *this;
+
+        if (other.engaged_)
+            emplace(*other.ptr());
+        else
+            reset();
+
+        return *this;
+    }
+
+    Optional(Optional&& other) noexcept {
+        if (other.engaged_)
+            emplace(std::move(*other.ptr()));
+    }
+
+    Optional& operator=(Optional&& other) noexcept {
+        if (this == &other)
+            return *this;
+
+        if (other.engaged_)
+            emplace(std::move(*other.ptr()));
+        else
+            reset();
+
+        return *this;
+    }
+};
+
+int main() {
+    string text;
+    cin >> text;
+
+    Optional<string> original;
+    original.emplace(text);
+
+    Optional<string> copied(original);
+    Optional<string> copyAssigned;
+    copyAssigned = original;
+
+    Optional<string> moved(std::move(original));
+
+    Optional<string> moveAssigned;
+    moveAssigned = std::move(copyAssigned);
+
+    cout << copied.value() << "\\n";
+    cout << moved.has_value() << " " << moved.value().size() << "\\n";
+    cout << moveAssigned.value() << "\\n";
+    cout << original.has_value() << " " << original.value().size() << "\\n";
+    cout << copyAssigned.has_value() << " " << copyAssigned.value().size() << "\\n";
+    return 0;
+}
+`,
+    testCases: [
+      { input: "hello", expectedOutput: "hello\\n1 0\\nhello\\n1 0\\n1 0" },
+      { input: "latency", expectedOutput: "latency\\n1 0\\nlatency\\n1 0\\n1 0" },
     ],
   },
 ];
