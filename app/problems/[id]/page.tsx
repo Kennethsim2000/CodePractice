@@ -627,16 +627,28 @@ export default function ProblemPage() {
             style={{ touchAction: "pan-x pan-y" }}
           >
             {showSelectableEditor ? (
-              <textarea
-                aria-label="Selectable C++ code editor"
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                spellCheck={false}
-                autoCapitalize="off"
-                autoCorrect="off"
-                className="h-full w-full resize-none overflow-auto bg-[#1e1e1e] p-4 font-mono leading-relaxed text-slate-200 outline-none select-text whitespace-pre"
-                style={{ fontSize: editorFontSize, tabSize: 4, userSelect: "text", WebkitUserSelect: "text" }}
-              />
+              <div
+                aria-label="Selectable C++ code"
+                role="region"
+                tabIndex={0}
+                className="h-full w-full overflow-auto bg-[#1e1e1e] p-4"
+                style={{
+                  touchAction: "pan-x pan-y",
+                  userSelect: "text",
+                  WebkitUserSelect: "text",
+                  WebkitTouchCallout: "default",
+                }}
+              >
+                <pre
+                  className="min-w-max select-text whitespace-pre font-mono leading-relaxed text-slate-200"
+                  style={{
+                    fontSize: editorFontSize,
+                    userSelect: "text",
+                    WebkitUserSelect: "text",
+                    WebkitTouchCallout: "default",
+                  }}
+                ><code>{code}</code></pre>
+              </div>
             ) : (
               <Editor
                 height="100%"
