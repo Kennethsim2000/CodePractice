@@ -81,6 +81,9 @@ export default function ProblemPage() {
   const [mobileTab, setMobileTab] = useState<"description" | "editor">("description");
   const [editorFontSize, setEditorFontSize] = useState(14);
   const [answerFontSize, setAnswerFontSize] = useState(14);
+  const [editorCopied, setEditorCopied] = useState(false);
+  const [showSelectableEditor, setShowSelectableEditor] = useState(false);
+  const [answerCopied, setAnswerCopied] = useState(false);
 
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
   const answerContainerRef = useRef<HTMLDivElement | null>(null);
@@ -260,6 +263,26 @@ export default function ProblemPage() {
     },
     [panelHeight],
   );
+
+  async function copyEditorCode() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setEditorCopied(true);
+      window.setTimeout(() => setEditorCopied(false), 1500);
+    } catch {
+      setEditorCopied(false);
+    }
+  }
+
+  async function copyAnswerCode() {
+    try {
+      await navigator.clipboard.writeText(problem?.answer ?? "");
+      setAnswerCopied(true);
+      window.setTimeout(() => setAnswerCopied(false), 1500);
+    } catch {
+      setAnswerCopied(false);
+    }
+  }
 
   async function runCode() {
     if (!problem) return;
@@ -559,6 +582,22 @@ export default function ProblemPage() {
             <div className="ml-auto flex items-center gap-1">
               <button
                 type="button"
+                onClick={() => setShowSelectableEditor((visible) => !visible)}
+                aria-label={showSelectableEditor ? "Return to code editor" : "Select editor code"}
+                className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10"
+              >
+                {showSelectableEditor ? "Editor" : "Select"}
+              </button>
+              <button
+                type="button"
+                onClick={copyEditorCode}
+                aria-label="Copy editor code"
+                className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10"
+              >
+                {editorCopied ? "Copied!" : "Copy"}
+              </button>
+              <button
+                type="button"
                 onClick={() => setEditorFontSize((size) => Math.max(8, size - 1))}
                 disabled={editorFontSize <= 8}
                 aria-label="Zoom out editor text"
@@ -587,21 +626,37 @@ export default function ProblemPage() {
             className="flex-1 min-h-0"
             style={{ touchAction: "pan-x pan-y" }}
           >
-            <Editor
-              height="100%"
-              defaultLanguage="cpp"
-              theme="vs-dark"
-              value={code}
-              onChange={(value) => setCode(value ?? "")}
-              options={{
-                fontSize: editorFontSize,
-                fontFamily: "var(--font-geist-mono), monospace",
-                minimap: { enabled: false },
-                padding: { top: 16 },
-                scrollBeyondLastLine: false,
-                automaticLayout: true,
-              }}
-            />
+            {showSelectableEditor ? (
+              <textarea
+                aria-label="Selectable C++ code editor"
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                spellCheck={false}
+                autoCapitalize="off"
+                autoCorrect="off"
+                className="h-full w-full resize-none overflow-auto bg-[#1e1e1e] p-4 font-mono leading-relaxed text-slate-200 outline-none select-text whitespace-pre"
+                style={{ fontSize: editorFontSize, tabSize: 4, userSelect: "text", WebkitUserSelect: "text" }}
+              />
+            ) : (
+              <Editor
+                height="100%"
+                defaultLanguage="cpp"
+                theme="vs-dark"
+                value={code}
+                onChange={(value) => setCode(value ?? "")}
+                options={{
+                  fontSize: editorFontSize,
+                  fontFamily: "var(--font-geist-mono), monospace",
+                  minimap: { enabled: false },
+                  padding: { top: 16 },
+                  scrollBeyondLastLine: false,
+                  automaticLayout: true,
+                  contextmenu: true,
+                  selectionClipboard: true,
+                  copyWithSyntaxHighlighting: false,
+                }}
+              />
+            )}
           </div>
 
           {/* Draggable output panel */}
@@ -706,6 +761,14 @@ export default function ProblemPage() {
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
+                  onClick={copyAnswerCode}
+                  aria-label="Copy solution code"
+                  className="rounded border border-white/10 px-2 py-1 font-mono text-xs text-slate-300 hover:bg-white/10"
+                >
+                  {answerCopied ? "Copied!" : "Copy"}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setAnswerFontSize((size) => Math.max(8, size - 1))}
                   disabled={answerFontSize <= 8}
                   aria-label="Zoom out answer text"
@@ -753,38 +816,14 @@ export default function ProblemPage() {
               className="flex-1 min-h-0 overflow-hidden"
               style={{ touchAction: "pan-x pan-y" }}
             >
-              {/* Native scrolling is more reliable than Monaco's touch handling on phones. */}
-              <div className="h-full overflow-auto overscroll-contain touch-pan-x touch-pan-y md:hidden">
+              {/* Use native text on every screen size so long-press selection works in mobile desktop mode. */}
+              <div className="h-full overflow-auto overscroll-contain touch-pan-x touch-pan-y">
                 <pre
-                  className="min-w-max p-4 font-mono leading-relaxed text-slate-200 whitespace-pre"
-                  style={{ fontSize: answerFontSize }}
+                  className="min-w-max select-text p-4 font-mono leading-relaxed text-slate-200 whitespace-pre"
+                  style={{ fontSize: answerFontSize, userSelect: "text", WebkitUserSelect: "text" }}
                 >
                   <code>{problem.answer}</code>
                 </pre>
-              </div>
-              {/* Keep the full Monaco experience on tablet and desktop. */}
-              <div className="hidden md:block h-full min-h-0">
-              <Editor
-                height="100%"
-                defaultLanguage="cpp"
-                theme="vs-dark"
-                value={problem.answer}
-                options={{
-                  readOnly: true,
-                  fontSize: answerFontSize,
-                  fontFamily: "var(--font-geist-mono), monospace",
-                  minimap: { enabled: false },
-                  padding: { top: 16, bottom: 16 },
-                  scrollBeyondLastLine: false,
-                  automaticLayout: true,
-                  wordWrap: "off",
-                  lineNumbers: "on",
-                  folding: true,
-                  renderLineHighlight: "none",
-                  cursorBlinking: "solid",
-                  contextmenu: false,
-                }}
-              />
               </div>
             </div>
 
