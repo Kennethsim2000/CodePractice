@@ -1996,8 +1996,8 @@ int main() {
 
     String value(input.c_str());
 
-    cout << value.size() << "\\n";
-    cout << value.c_str() << "\\n";
+    cout << value.size() << "\n";
+    cout << value.c_str() << "\n";
     return 0;
 }
 `,
@@ -2038,16 +2038,16 @@ int main() {
 
     String value(input.c_str());
 
-    cout << value.size() << "\\n";
-    cout << value.c_str() << "\\n";
+    cout << value.size() << "\n";
+    cout << value.c_str() << "\n";
     return 0;
 }
 `,
     testCases: [
-      { input: "hello", expectedOutput: "5\\nhello" },
-      { input: "low latency", expectedOutput: "11\\nlow latency" },
-      { input: "a", expectedOutput: "1\\na" },
-      { input: "", expectedOutput: "0\\n" },
+      { input: "hello", expectedOutput: "5\nhello" },
+      { input: "low latency", expectedOutput: "11\nlow latency" },
+      { input: "a", expectedOutput: "1\na" },
+      { input: "", expectedOutput: "0\n" },
     ],
   },
   {
@@ -2101,11 +2101,11 @@ public:
         // TODO: handle self-assignment and copy the buffer.
     }
 
-    String(String&& other) noexcept {
+    String(String&& other) {
         // TODO: take ownership and leave other empty.
     }
 
-    String& operator=(String&& other) noexcept {
+    String& operator=(String&& other) {
         // TODO: release current storage, take ownership,
         // and handle self-move assignment.
     }
@@ -2134,10 +2134,10 @@ int main() {
     String moveAssigned;
     moveAssigned = std::move(copyAssigned);
 
-    cout << copied.c_str() << " " << copied.size() << "\\n";
-    cout << moved.c_str() << " " << moved.size() << "\\n";
-    cout << moveAssigned.c_str() << " " << moveAssigned.size() << "\\n";
-    cout << original.size() << " " << copyAssigned.size() << "\\n";
+    cout << copied.c_str() << " " << copied.size() << "\n";
+    cout << moved.c_str() << " " << moved.size() << "\n";
+    cout << moveAssigned.c_str() << " " << moveAssigned.size() << "\n";
+    cout << original.size() << " " << copyAssigned.size() << "\n";
     return 0;
 }
 `,
@@ -2234,17 +2234,17 @@ int main() {
     String moveAssigned;
     moveAssigned = std::move(copyAssigned);
 
-    cout << copied.c_str() << " " << copied.size() << "\\n";
-    cout << moved.c_str() << " " << moved.size() << "\\n";
-    cout << moveAssigned.c_str() << " " << moveAssigned.size() << "\\n";
-    cout << original.size() << " " << copyAssigned.size() << "\\n";
+    cout << copied.c_str() << " " << copied.size() << "\n";
+    cout << moved.c_str() << " " << moved.size() << "\n";
+    cout << moveAssigned.c_str() << " " << moveAssigned.size() << "\n";
+    cout << original.size() << " " << copyAssigned.size() << "\n";
     return 0;
 }
 `,
     testCases: [
-      { input: "hello", expectedOutput: "hello 5\\nhello 5\\nhello 5\\n0 0" },
-      { input: "low latency", expectedOutput: "low latency 11\\nlow latency 11\\nlow latency 11\\n0 0" },
-      { input: "x", expectedOutput: "x 1\\nx 1\\nx 1\\n0 0" },
+      { input: "hello", expectedOutput: "hello 5\nhello 5\nhello 5\n0 0" },
+      { input: "low latency", expectedOutput: "low latency 11\nlow latency 11\nlow latency 11\n0 0" },
+      { input: "x", expectedOutput: "x 1\nx 1\nx 1\n0 0" },
     ],
   },
   {
@@ -2275,6 +2275,7 @@ VALUE prints the contained integer, or NONE when empty.`,
     starterCode: `#include <iostream>
 #include <new>
 #include <stdexcept>
+#include <string>
 using namespace std;
 
 template <typename T>
@@ -2330,12 +2331,12 @@ int main() {
         } else if (command == "RESET") {
             value.reset();
         } else if (command == "HAS") {
-            cout << (value.has_value() ? "YES" : "NO") << "\\n";
+            cout << (value.has_value() ? "YES" : "NO") << "\n";
         } else if (command == "VALUE") {
             if (value.has_value())
-                cout << value.value() << "\\n";
+                cout << value.value() << "\n";
             else
-                cout << "NONE\\n";
+                cout << "NONE\n";
         }
     }
     return 0;
@@ -2354,7 +2355,7 @@ class Optional {
     bool engaged_ = false;
 
     T* ptr() {
-        return reinterpret_cast<T*>(storage_);
+        return std::launder(reinterpret_cast<T*>(storage_));
     }
 
 public:
@@ -2406,21 +2407,21 @@ int main() {
         } else if (command == "RESET") {
             value.reset();
         } else if (command == "HAS") {
-            cout << (value.has_value() ? "YES" : "NO") << "\\n";
+            cout << (value.has_value() ? "YES" : "NO") << "\n";
         } else if (command == "VALUE") {
             if (value.has_value())
-                cout << value.value() << "\\n";
+                cout << value.value() << "\n";
             else
-                cout << "NONE\\n";
+                cout << "NONE\n";
         }
     }
     return 0;
 }
 `,
     testCases: [
-      { input: "5\\nHAS\\nVALUE\\nSET 42\\nHAS\\nVALUE", expectedOutput: "NO\\nNONE\\nYES\\n42" },
-      { input: "7\\nSET 10\\nVALUE\\nEMPLACE 20\\nVALUE\\nRESET\\nHAS\\nVALUE", expectedOutput: "10\\n20\\nNO\\nNONE" },
-      { input: "4\\nSET -5\\nRESET\\nSET 0\\nVALUE", expectedOutput: "0" },
+      { input: "5\nHAS\nVALUE\nSET 42\nHAS\nVALUE", expectedOutput: "NO\nNONE\nYES\n42" },
+      { input: "7\nSET 10\nVALUE\nEMPLACE 20\nVALUE\nRESET\nHAS\nVALUE", expectedOutput: "10\n20\nNO\nNONE" },
+      { input: "4\nSET -5\nRESET\nSET 0\nVALUE", expectedOutput: "0" },
     ],
   },
   {
@@ -2452,7 +2453,7 @@ class Optional {
     alignas(T) unsigned char storage_[sizeof(T)];
     bool engaged_ = false;
 
-    T* ptr() { return reinterpret_cast<T*>(storage_); }
+    T* ptr() { return std::launder(reinterpret_cast<T*>(storage_)); }
 
 public:
     Optional() = default;
@@ -2487,12 +2488,12 @@ public:
         // TODO: handle self-assignment and both engagement states.
     }
 
-    Optional(Optional&& other) noexcept {
+    Optional(Optional&& other) {
         // TODO: move-construct if other is engaged.
         // Do not reset other: std::optional stays engaged after a move.
     }
 
-    Optional& operator=(Optional&& other) noexcept {
+    Optional& operator=(Optional&& other) {
         // TODO: handle self-move and both engagement states.
     }
 };
@@ -2513,11 +2514,11 @@ int main() {
     Optional<string> moveAssigned;
     moveAssigned = std::move(copyAssigned);
 
-    cout << copied.value() << "\\n";
-    cout << moved.has_value() << " " << moved.value().size() << "\\n";
-    cout << moveAssigned.value() << "\\n";
-    cout << original.has_value() << " " << original.value().size() << "\\n";
-    cout << copyAssigned.has_value() << " " << copyAssigned.value().size() << "\\n";
+    cout << copied.value() << "\n";
+    cout << moved.has_value() << " " << moved.value().size() << "\n";
+    cout << moveAssigned.value() << "\n";
+    cout << original.has_value() << " " << original.value().size() << "\n";
+    cout << copyAssigned.has_value() << " " << copyAssigned.value().size() << "\n";
     return 0;
 }
 `,
@@ -2610,17 +2611,17 @@ int main() {
     Optional<string> moveAssigned;
     moveAssigned = std::move(copyAssigned);
 
-    cout << copied.value() << "\\n";
-    cout << moved.has_value() << " " << moved.value().size() << "\\n";
-    cout << moveAssigned.value() << "\\n";
-    cout << original.has_value() << " " << original.value().size() << "\\n";
-    cout << copyAssigned.has_value() << " " << copyAssigned.value().size() << "\\n";
+    cout << copied.value() << "\n";
+    cout << moved.has_value() << " " << moved.value().size() << "\n";
+    cout << moveAssigned.value() << "\n";
+    cout << original.has_value() << " " << original.value().size() << "\n";
+    cout << copyAssigned.has_value() << " " << copyAssigned.value().size() << "\n";
     return 0;
 }
 `,
     testCases: [
-      { input: "hello", expectedOutput: "hello\\n1 0\\nhello\\n1 0\\n1 0" },
-      { input: "latency", expectedOutput: "latency\\n1 0\\nlatency\\n1 0\\n1 0" },
+      { input: "hello", expectedOutput: "hello\n1 0\nhello\n1 0\n1 0" },
+      { input: "latency", expectedOutput: "latency\n1 0\nlatency\n1 0\n1 0" },
     ],
   },
 ];
