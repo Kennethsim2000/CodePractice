@@ -34,6 +34,8 @@ const categoryOrder: Category[] = [
   "Data Structures",
   "Systems Programming",
   "Bitwise Operations",
+  "Strings",
+  "Optional",
 ];
 
 export default function Home() {
