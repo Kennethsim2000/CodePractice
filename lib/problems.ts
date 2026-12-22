@@ -1869,20 +1869,35 @@ For example, if offset = 10 and alignment = 8, the next multiple of 8 is 16.
 The required expression is:
 (offset + alignment - 1) & ~(alignment - 1)
 
-Break it into two parts:
+How the bit mask works
+----------------------
+Break the expression into two parts:
 
 1. offset + alignment - 1
-   This moves the value far enough forward that clearing the lower bits will round it up rather than down.
+   This moves an unaligned value past the next boundary before the lower bits are cleared. Using alignment - 1 (not alignment) keeps an already-aligned value unchanged.
 
 2. ~(alignment - 1)
    For alignment = 8:
    alignment - 1 = 7  = 00000111
    ~(alignment - 1)  = 11111000
 
-   The mask has zeroes in the lowest three bit positions. AND clears those bits.
+   The mask has zeroes in the lowest three bit positions. Bitwise AND clears those bits.
 
-Example
--------
+Step-by-step examples
+---------------------
+For offset = 10 and alignment = 8:
+
+   offset + alignment - 1
+ = 10 + 8 - 1
+ = 17                 (00010001)
+
+   ~(alignment - 1)
+ = ~7                 (11111000)
+
+   00010001
+ & 11111000
+ = 00010000           (16)
+
 Input:
 10 8
 
