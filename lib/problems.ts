@@ -1869,20 +1869,55 @@ For example, if offset = 10 and alignment = 8, the next multiple of 8 is 16.
 The required expression is:
 (offset + alignment - 1) & ~(alignment - 1)
 
-Break it into two parts:
+Why do we add alignment - 1 instead of alignment?
+----------------------------------------------------------------
+We want the smallest multiple of alignment that is greater than or equal to offset. This means an offset that is already aligned must stay unchanged.
+
+Consider offset = 16 and alignment = 8. Since 16 is already a multiple of 8, the result should remain 16.
+
+If we add alignment:
+16 + 8 = 24
+
+Clearing the lower three bits of 24 still gives 24, so this would incorrectly move an already-aligned offset to the next boundary.
+
+Instead, add alignment - 1:
+16 + 8 - 1 = 23
+
+Clearing the lower three bits of 23 gives 16, so the already-aligned offset stays unchanged.
+
+For an offset that is not aligned, the same adjustment rounds it up:
+10 + 8 - 1 = 17
+Clearing the lower three bits of 17 gives 16.
+
+How the bit mask works
+----------------------
+Break the expression into two parts:
 
 1. offset + alignment - 1
-   This moves the value far enough forward that clearing the lower bits will round it up rather than down.
+   This moves the value forward far enough that clearing the lower bits rounds it up when necessary. Using alignment - 1 is important: it does not push an already-aligned value into the next block.
 
 2. ~(alignment - 1)
    For alignment = 8:
    alignment - 1 = 7  = 00000111
    ~(alignment - 1)  = 11111000
 
-   The mask has zeroes in the lowest three bit positions. AND clears those bits.
+   The mask has zeroes in the lowest three bit positions. Bitwise AND clears those bits.
 
-Example
--------
+Step-by-step examples
+---------------------
+For offset = 10 and alignment = 8:
+
+   offset + alignment - 1
+ = 10 + 8 - 1
+ = 17                 (00010001)
+
+   ~(alignment - 1)
+ = ~7                 (11111000)
+
+   00010001
+ & 11111000
+ = 00010000           (16)
+
 Input:
 10 8
 
