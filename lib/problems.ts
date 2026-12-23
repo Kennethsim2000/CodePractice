@@ -2639,6 +2639,276 @@ int main() {
       { input: "-7", expectedOutput: "-7\n1 -7\n-7\n1 -7\n1 -7" },
     ],
   },
+
+  {
+    id: 30,
+    title: "Inheritance and Runtime Polymorphism",
+    category: "Systems Programming",
+    difficulty: "Medium",
+    tags: ["C++", "Inheritance", "Virtual Functions", "Upcasting", "Downcasting"],
+    description: \`Implement a base class and a derived class to explore inheritance and runtime polymorphism.
+
+The Base class provides:
+- describe(), which must be virtual.
+- type(), which is non-virtual.
+- A virtual destructor.
+
+The Derived class:
+- Inherits publicly from Base.
+- Overrides describe().
+- Hides type() with its own implementation.
+- Adds derivedOnly(), which is available only on Derived objects.
+
+Your task is to complete the TODOs and observe the calls made through different pointer types.
+
+In main():
+1. Create a Derived object and store its address in a Base* (upcasting).
+2. Call describe() and type() through the Base*.
+3. Downcast the Base* using dynamic_cast<Derived*>.
+4. If the cast succeeds, call describe(), type(), and derivedOnly() through Derived*.
+5. Delete the object through the Base*.
+
+Important:
+- A Base* can only directly access members declared in Base, even when it points to a Derived object.
+- A virtual call uses the object's runtime type. A non-virtual call is selected using the pointer's static type.
+- dynamic_cast safely checks whether a polymorphic base pointer refers to the requested derived type. It returns nullptr if the cast fails.
+- A virtual destructor ensures the derived destructor runs when deleting through a Base*.
+
+Input:
+A single integer value stored by Derived.
+
+Output:
+Print the results of the calls in the order shown in main().\`,
+    starterCode: \`#include <iostream>
+using namespace std;
+
+class Base {
+public:
+    virtual void describe() const {
+        // TODO: print "Base"
+    }
+
+    void type() const {
+        // TODO: print "Base type"
+    }
+
+    // TODO: add a virtual destructor that prints "Base destructor"
+};
+
+class Derived : public Base {
+    int value_;
+
+public:
+    Derived(int value) : value_(value) {}
+
+    // TODO: override describe() to print "Derived"
+
+    // TODO: hide type() and print "Derived type"
+
+    void derivedOnly() const {
+        // TODO: print "Value: " followed by value_
+    }
+
+    // TODO: add a destructor that prints "Derived destructor"
+};
+
+int main() {
+    int value;
+    cin >> value;
+
+    Derived object(value);
+
+    // Upcast: a Derived* can be stored as a Base*.
+    Base* base = &object;
+
+    // TODO: call describe() and type() through base.
+
+    // Downcast: check whether base points to a Derived object.
+    Derived* derived = dynamic_cast<Derived*>(base);
+
+    if (derived != nullptr) {
+        // TODO: call describe(), type(), and derivedOnly() through derived.
+    }
+
+    cout << "End of main" << "\\n";
+    return 0;
+}
+\`,
+    answer: \`#include <iostream>
+using namespace std;
+
+class Base {
+public:
+    virtual void describe() const {
+        cout << "Base" << "\\n";
+    }
+
+    void type() const {
+        cout << "Base type" << "\\n";
+    }
+
+    virtual ~Base() {
+        cout << "Base destructor" << "\\n";
+    }
+};
+
+class Derived : public Base {
+    int value_;
+
+public:
+    Derived(int value) : value_(value) {}
+
+    void describe() const override {
+        cout << "Derived" << "\\n";
+    }
+
+    void type() const {
+        cout << "Derived type" << "\\n";
+    }
+
+    void derivedOnly() const {
+        cout << "Value: " << value_ << "\\n";
+    }
+
+    ~Derived() override {
+        cout << "Derived destructor" << "\\n";
+    }
+};
+
+int main() {
+    int value;
+    cin >> value;
+
+    Derived object(value);
+    Base* base = &object;
+
+    base->describe();
+    base->type();
+
+    Derived* derived = dynamic_cast<Derived*>(base);
+
+    if (derived != nullptr) {
+        derived->describe();
+        derived->type();
+        derived->derivedOnly();
+    }
+
+    cout << "End of main" << "\\n";
+    return 0;
+}
+\`,
+    testCases: [
+      { input: "42", expectedOutput: "Derived\\nBase type\\nDerived\\nDerived type\\nValue: 42\\nEnd of main\\nDerived destructor\\nBase destructor" },
+      { input: "-7", expectedOutput: "Derived\\nBase type\\nDerived\\nDerived type\\nValue: -7\\nEnd of main\\nDerived destructor\\nBase destructor" },
+    ],
+  },
+  {
+    id: 31,
+    title: "CRTP: Static Polymorphism",
+    category: "Systems Programming",
+    difficulty: "Medium",
+    tags: ["C++", "Templates", "CRTP", "Static Polymorphism"],
+    description: \`Implement the Curiously Recurring Template Pattern (CRTP) to achieve static polymorphism.
+
+The base class is templated on its derived class:
+
+    template <typename Derived>
+    class Shape
+
+Circle and Square inherit from Shape<Circle> and Shape<Square>, respectively.
+
+Your task is to:
+1. Implement Shape::draw() so it calls drawImpl() on the derived object.
+2. Implement drawImpl() in Circle and Square.
+3. Keep draw() as the common interface used by main().
+
+The key CRTP expression is a static_cast from the base subobject to its derived type. This lets the base class call a function supplied by the derived class without virtual functions.
+
+Notice:
+- There is no virtual keyword or runtime virtual dispatch.
+- The derived type is known at compile time through the template argument.
+- Each Shape<Derived> is a different class type.
+
+Input:
+None.
+
+Output:
+Print the shape name for Circle, followed by Square.\`,
+    starterCode: \`#include <iostream>
+using namespace std;
+
+template <typename Derived>
+class Shape {
+public:
+    void draw() const {
+        // TODO: cast this to const Derived* and call drawImpl().
+    }
+};
+
+class Circle : public Shape<Circle> {
+public:
+    void drawImpl() const {
+        // TODO: print "Circle"
+    }
+};
+
+class Square : public Shape<Square> {
+public:
+    void drawImpl() const {
+        // TODO: print "Square"
+    }
+};
+
+int main() {
+    Circle circle;
+    Square square;
+
+    // Use the same draw() interface for both derived types.
+    circle.draw();
+    square.draw();
+
+    return 0;
+}
+\`,
+    answer: \`#include <iostream>
+using namespace std;
+
+template <typename Derived>
+class Shape {
+public:
+    void draw() const {
+        static_cast<const Derived*>(this)->drawImpl();
+    }
+};
+
+class Circle : public Shape<Circle> {
+public:
+    void drawImpl() const {
+        cout << "Circle" << "\\n";
+    }
+};
+
+class Square : public Shape<Square> {
+public:
+    void drawImpl() const {
+        cout << "Square" << "\\n";
+    }
+};
+
+int main() {
+    Circle circle;
+    Square square;
+
+    circle.draw();
+    square.draw();
+
+    return 0;
+}
+\`,
+    testCases: [
+      { input: "", expectedOutput: "Circle\\nSquare" },
+    ],
+  },
 ];
 
 export function getProblem(id: number): Problem | undefined {
