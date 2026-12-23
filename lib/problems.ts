@@ -2662,7 +2662,7 @@ The Derived class:
 Your task is to complete the TODOs and observe the calls made through different pointer types.
 
 In main():
-1. Create a Derived object and store its address in a Base* (upcasting).
+1. Allocate a Derived object and store its address in a Base* (upcasting).
 2. Call describe() and type() through the Base*.
 3. Downcast the Base* using dynamic_cast<Derived*>.
 4. If the cast succeeds, call describe(), type(), and derivedOnly() through Derived*.
@@ -2716,10 +2716,8 @@ int main() {
     int value;
     cin >> value;
 
-    Derived object(value);
-
     // Upcast: a Derived* can be stored as a Base*.
-    Base* base = &object;
+    Base* base = new Derived(value);
 
     // TODO: call describe() and type() through base.
 
@@ -2731,6 +2729,7 @@ int main() {
     }
 
     cout << "End of main" << "\\n";
+    delete base;
     return 0;
 }
 \`,
