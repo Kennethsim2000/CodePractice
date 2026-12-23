@@ -2797,8 +2797,8 @@ int main() {
 }
 \`,
     testCases: [
-      { input: "42", expectedOutput: "Derived\\nBase type\\nDerived\\nDerived type\\nValue: 42\\nEnd of main\\nDerived destructor\nBase destructor" },
-      { input: "-7", expectedOutput: "Derived\\nBase type\\nDerived\\nDerived type\\nValue: -7\\nEnd of main\\nDerived destructor\nBase destructor" },
+      { input: "42", expectedOutput: ["Derived", "Base type", "Derived", "Derived type", "Value: 42", "End of main", "Derived destructor", "Base destructor"].join("\n") },
+      { input: "-7", expectedOutput: ["Derived", "Base type", "Derived", "Derived type", "Value: -7", "End of main", "Derived destructor", "Base destructor"].join("\n") },
     ],
   },
   {
@@ -2905,7 +2905,7 @@ int main() {
 }
 \`,
     testCases: [
-      { input: "", expectedOutput: "Circle\nSquare" },
+      { input: "", expectedOutput: ["Circle", "Square"].join("\n") },
     ],
   },
 ];
