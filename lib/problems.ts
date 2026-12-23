@@ -2646,7 +2646,7 @@ int main() {
     category: "Systems Programming",
     difficulty: "Medium",
     tags: ["C++", "Inheritance", "Virtual Functions", "Upcasting", "Downcasting"],
-    description: \`Implement a base class and a derived class to explore inheritance and runtime polymorphism.
+    description: `Implement a base class and a derived class to explore inheritance and runtime polymorphism.
 
 The Base class provides:
 - describe(), which must be virtual.
@@ -2678,8 +2678,8 @@ Input:
 A single integer value stored by Derived.
 
 Output:
-Print the results of the calls in the order shown in main().\`,
-    starterCode: \`#include <iostream>
+Print the results of the calls in the order shown in main().`,
+    starterCode: `#include <iostream>
 using namespace std;
 
 class Base {
@@ -2732,8 +2732,8 @@ int main() {
     delete base;
     return 0;
 }
-\`,
-    answer: \`#include <iostream>
+`,
+    answer: `#include <iostream>
 using namespace std;
 
 class Base {
@@ -2795,7 +2795,7 @@ int main() {
     delete base;
     return 0;
 }
-\`,
+`,
     testCases: [
       { input: "42", expectedOutput: ["Derived", "Base type", "Derived", "Derived type", "Value: 42", "End of main", "Derived destructor", "Base destructor"].join("\n") },
       { input: "-7", expectedOutput: ["Derived", "Base type", "Derived", "Derived type", "Value: -7", "End of main", "Derived destructor", "Base destructor"].join("\n") },
@@ -2807,7 +2807,7 @@ int main() {
     category: "Systems Programming",
     difficulty: "Medium",
     tags: ["C++", "Templates", "CRTP", "Static Polymorphism"],
-    description: \`Implement the Curiously Recurring Template Pattern (CRTP) to achieve static polymorphism.
+    description: `Implement the Curiously Recurring Template Pattern (CRTP) to achieve static polymorphism.
 
 The base class is templated on its derived class:
 
@@ -2832,8 +2832,8 @@ Input:
 None.
 
 Output:
-Print the shape name for Circle, followed by Square.\`,
-    starterCode: \`#include <iostream>
+Print the shape name for Circle, followed by Square.`,
+    starterCode: `#include <iostream>
 using namespace std;
 
 template <typename Derived>
@@ -2868,8 +2868,8 @@ int main() {
 
     return 0;
 }
-\`,
-    answer: \`#include <iostream>
+`,
+    answer: `#include <iostream>
 using namespace std;
 
 template <typename Derived>
@@ -2903,7 +2903,7 @@ int main() {
 
     return 0;
 }
-\`,
+`,
     testCases: [
       { input: "", expectedOutput: ["Circle", "Square"].join("\n") },
     ],
