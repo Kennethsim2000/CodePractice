@@ -2682,35 +2682,22 @@ Print the results of the calls in the order shown in main().`,
     starterCode: `#include <iostream>
 using namespace std;
 
-class Base {
-public:
-    virtual void describe() const {
-        // TODO: print "Base"
-    }
+// TODO: Define Base.
+// - Declare describe() as a public virtual const member function.
+// - Declare type() as a public non-virtual const member function.
+// - Declare a virtual destructor.
 
-    void type() const {
-        // TODO: print "Base type"
-    }
+// TODO: Define Derived with public inheritance from Base.
+// - Add a private int member named value_.
+// - Add a public constructor that initializes value_.
+// - Override describe().
+// - Hide type() with a derived implementation.
+// - Add derivedOnly() to print value_.
+// - Add a destructor.
 
-    // TODO: add a virtual destructor that prints "Base destructor"
-};
-
-class Derived : public Base {
-    int value_;
-
-public:
-    Derived(int value) : value_(value) {}
-
-    // TODO: override describe() to print "Derived"
-
-    // TODO: hide type() and print "Derived type"
-
-    void derivedOnly() const {
-        // TODO: print "Value: " followed by value_
-    }
-
-    // TODO: add a destructor that prints "Derived destructor"
-};
+// Tip: Write the class declarations and function definitions yourself.
+// Pay attention to the syntax for ": public Base", "virtual", "override",
+// and the virtual destructor.
 
 int main() {
     int value;
