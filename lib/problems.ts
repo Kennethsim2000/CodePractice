@@ -2823,27 +2823,18 @@ Print the shape name for Circle, followed by Square.`,
     starterCode: `#include <iostream>
 using namespace std;
 
-template <typename Derived>
-class Shape {
-public:
-    void draw() const {
-        // TODO: cast this to const Derived* and call drawImpl().
-    }
-};
+// TODO: Define the CRTP base class Shape.
+// - Make it a class template parameterized by Derived.
+// - Add a public draw() const member function.
+// - In draw(), cast this to const Derived* and call drawImpl().
 
-class Circle : public Shape<Circle> {
-public:
-    void drawImpl() const {
-        // TODO: print "Circle"
-    }
-};
+// TODO: Define Circle and Square.
+// - Circle should publicly inherit from Shape<Circle>.
+// - Square should publicly inherit from Shape<Square>.
+// - Each class should implement a public const drawImpl() function.
+// - Print "Circle" or "Square" respectively.
 
-class Square : public Shape<Square> {
-public:
-    void drawImpl() const {
-        // TODO: print "Square"
-    }
-};
+// Tip: The derived class appears as the template argument in its own base.
 
 int main() {
     Circle circle;
