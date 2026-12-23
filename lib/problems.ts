@@ -712,19 +712,19 @@ int main() {
     testCases: [
       {
         input: "3",
-        expectedOutput: "Empty vector: 0 2\\nVector: 3 3\\n10 20 30",
+        expectedOutput: "Empty vector: 0 2\\nVector: 3 3\n10 20 30",
       },
       {
         input: "4",
-        expectedOutput: "Empty vector: 0 2\\nVector: 3 4\\n10 20 30",
+        expectedOutput: "Empty vector: 0 2\\nVector: 3 4\n10 20 30",
       },
       {
         input: "8",
-        expectedOutput: "Empty vector: 0 2\\nVector: 3 8\\n10 20 30",
+        expectedOutput: "Empty vector: 0 2\\nVector: 3 8\n10 20 30",
       },
       {
         input: "16",
-        expectedOutput: "Empty vector: 0 2\\nVector: 3 16\\n10 20 30",
+        expectedOutput: "Empty vector: 0 2\\nVector: 3 16\n10 20 30",
       },
     ],
   },
@@ -954,19 +954,19 @@ int main() {
     testCases: [
       {
         input: "10 20 30 40 50",
-        expectedOutput: "size: 5\\ncapacity: 8\\n10 20 30 40 50 ",
+        expectedOutput: "size: 5\\ncapacity: 8\n10 20 30 40 50 ",
       },
       {
         input: "7",
-        expectedOutput: "size: 1\\ncapacity: 1\\n7 ",
+        expectedOutput: "size: 1\\ncapacity: 1\n7 ",
       },
       {
         input: "1 2",
-        expectedOutput: "size: 2\\ncapacity: 2\\n1 2 ",
+        expectedOutput: "size: 2\\ncapacity: 2\n1 2 ",
       },
       {
         input: "3 6 9 12",
-        expectedOutput: "size: 4\\ncapacity: 4\\n3 6 9 12 ",
+        expectedOutput: "size: 4\\ncapacity: 4\n3 6 9 12 ",
       },
     ],
   },
@@ -2778,8 +2778,7 @@ int main() {
     int value;
     cin >> value;
 
-    Derived object(value);
-    Base* base = &object;
+    Base* base = new Derived(value);
 
     base->describe();
     base->type();
@@ -2793,12 +2792,13 @@ int main() {
     }
 
     cout << "End of main" << "\\n";
+    delete base;
     return 0;
 }
 \`,
     testCases: [
-      { input: "42", expectedOutput: "Derived\\nBase type\\nDerived\\nDerived type\\nValue: 42\\nEnd of main\\nDerived destructor\\nBase destructor" },
-      { input: "-7", expectedOutput: "Derived\\nBase type\\nDerived\\nDerived type\\nValue: -7\\nEnd of main\\nDerived destructor\\nBase destructor" },
+      { input: "42", expectedOutput: "Derived\\nBase type\\nDerived\\nDerived type\\nValue: 42\\nEnd of main\\nDerived destructor\nBase destructor" },
+      { input: "-7", expectedOutput: "Derived\\nBase type\\nDerived\\nDerived type\\nValue: -7\\nEnd of main\\nDerived destructor\nBase destructor" },
     ],
   },
   {
@@ -2905,7 +2905,7 @@ int main() {
 }
 \`,
     testCases: [
-      { input: "", expectedOutput: "Circle\\nSquare" },
+      { input: "", expectedOutput: "Circle\nSquare" },
     ],
   },
 ];
