@@ -712,19 +712,19 @@ int main() {
     testCases: [
       {
         input: "3",
-        expectedOutput: "Empty vector: 0 2\\nVector: 3 3\n10 20 30",
+        expectedOutput: "Empty vector: 0 2\\nVector: 3 3\\n10 20 30",
       },
       {
         input: "4",
-        expectedOutput: "Empty vector: 0 2\\nVector: 3 4\n10 20 30",
+        expectedOutput: "Empty vector: 0 2\\nVector: 3 4\\n10 20 30",
       },
       {
         input: "8",
-        expectedOutput: "Empty vector: 0 2\\nVector: 3 8\n10 20 30",
+        expectedOutput: "Empty vector: 0 2\\nVector: 3 8\\n10 20 30",
       },
       {
         input: "16",
-        expectedOutput: "Empty vector: 0 2\\nVector: 3 16\n10 20 30",
+        expectedOutput: "Empty vector: 0 2\\nVector: 3 16\\n10 20 30",
       },
     ],
   },
@@ -954,19 +954,19 @@ int main() {
     testCases: [
       {
         input: "10 20 30 40 50",
-        expectedOutput: "size: 5\\ncapacity: 8\n10 20 30 40 50 ",
+        expectedOutput: "size: 5\\ncapacity: 8\\n10 20 30 40 50 ",
       },
       {
         input: "7",
-        expectedOutput: "size: 1\\ncapacity: 1\n7 ",
+        expectedOutput: "size: 1\\ncapacity: 1\\n7 ",
       },
       {
         input: "1 2",
-        expectedOutput: "size: 2\\ncapacity: 2\n1 2 ",
+        expectedOutput: "size: 2\\ncapacity: 2\\n1 2 ",
       },
       {
         input: "3 6 9 12",
-        expectedOutput: "size: 4\\ncapacity: 4\n3 6 9 12 ",
+        expectedOutput: "size: 4\\ncapacity: 4\\n3 6 9 12 ",
       },
     ],
   },
